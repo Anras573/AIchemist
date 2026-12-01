@@ -192,6 +192,26 @@ Daily notes use the "daily" template with sections for:
 
 ## Hooks
 
+### Env Guard
+
+AIchemist ships a `PreToolUse` hook (`tools/hooks/env-guard.sh`, matcher `Read|Grep|Bash`) that stops the agent from reading `.env` files, so secrets don't end up in the conversation. A blocked call exits 2 and tells the agent to ask you for the specific value or read `.env.example` instead.
+
+It is on by default. It blocks:
+
+- `Read` of an env file.
+- `Grep` whose `path` or `glob` targets one (`.env*`, `*.env`).
+- `Bash` commands where any word names one (`cat .env`, `source .env`, `grep KEY .env.local`, `cat < .env`, `cat .env*`). Writes such as `echo X >> .env` are blocked too, as are commands that only mention one, like `git check-ignore .env`. Quoted `-m` / `--message` text is ignored, so a commit message about `.env` still works.
+
+An env file is `.env`, `.env.<anything>` or `<anything>.env`. Template names hold no secrets and stay readable: `.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `.env.defaults`.
+
+This is a guard against accidents, not a security boundary: it can't see through indirection such as `cat $(echo .e)nv` or a script that reads the file. For a hard guarantee, add `Read(./.env*)` to `permissions.deny` in `settings.json` as well.
+
+| Variable | Effect |
+|----------|--------|
+| `AICHEMIST_ENV_GUARD_SKIP=1` | Disable the guard (set under `env` in `settings.json`) |
+
+Fails open without `python3` or on unparsable input.
+
 ### Commit Gate
 
 AIchemist ships a `PreToolUse` hook (`tools/hooks/commit-gate.sh`) that runs before the agent executes `git commit` or `git push`. It runs **build → test → format check** and blocks the git command (exit 2) with the tail of each failing step's output, so the agent has to fix the problem first.
