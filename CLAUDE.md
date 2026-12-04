@@ -8,6 +8,8 @@ Before opening a PR that touches a file in `tools/`:
 
 1. **Run the script end-to-end locally.** Don't rely on static review alone — a missing `export`, a wrong Python flag, or an API field gap will only surface at runtime.
 
+   When fixing a bug or a review comment, also show the check can fail: run it without the fix first (or against a deliberately broken scratch copy) and confirm it fails, then confirm it passes with the fix. A check that passes either way is not verification. In the PR description say what was run; write "not verified" rather than implying it.
+
 2. **Sync the companion SKILL.md in the same commit.** If a tool's interface changes (new subcommand, new flag, new dependency), update `skills/<name>/SKILL.md` before opening the PR — not after Copilot points it out.
 
 3. **Check `$select` against what downstream consumers reference.** Read the SKILL.md workflow sections and verify every field they mention (e.g. `onlineMeetingUrl`) is included in the API query's `$select`.
