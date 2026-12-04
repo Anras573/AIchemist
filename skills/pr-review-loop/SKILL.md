@@ -7,7 +7,7 @@ description: |
   Invoke with /pr-review-loop from a repo root on a feature branch with an open PR.
   Trigger phrases: "pr review loop", "/pr-review-loop", "drive copilot review",
   "review loop", "start review loop", "copilot review loop", "run review loop".
-version: 1.0.1
+version: 1.1.0
 ---
 
 # PR Review Loop Skill
@@ -188,6 +188,22 @@ Proceed with all? (yes / skip N / cancel)
 Wait for the user's response before applying. Respect "skip N" to exclude specific items.
 
 ---
+### Prove each fix against a failing check (scratch break)
+
+A fix is only "verified" if the check that vouches for it can fail. A check that passes both with and without the fix proves nothing, so confirm it can fail before trusting it.
+
+For each cluster, pick the cheapest runnable check that exercises the flagged behavior: an existing test, the tool itself run on a minimal input, or a one-line reproduction of the comment's claim. Then:
+
+1. **Fail first.** Run the check with the fix absent (before applying the fix, or with it reverted in a scratch copy such as `git stash` or `git worktree add`). It must fail or reproduce the problem the comment describes.
+2. **Pass after.** Run it again with the fix applied. It must pass.
+3. **Vacuous check.** If the check passes in step 1 too, it cannot see this bug. Strengthen it or find another; do not count it as verification.
+4. **No runnable check** (doc wording, naming, style): that is fine, but do not call the fix verified.
+
+Never leave a scratch break in the working tree, and never stage or commit one: `git add` only the files you changed for the fix, then confirm `git status` shows nothing else.
+
+Record the outcome per cluster as `verified: <check>` or `not verified: <reason>`, and use it in the thread reply and commit message below. Do not claim more than was run.
+
+---
 
 ## Step 6 — Reply, Resolve, Commit, Push
 
@@ -199,7 +215,7 @@ For each thread you fixed, post a reply using the first comment's `databaseId`:
 
 ```bash
 gh api --method POST /repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies \
-  --field body="Fixed: [one-line description of what was changed]"
+  --field body="Fixed: [one-line description of what was changed] ([verified: check] or [not verified: reason])"
 ```
 
 ### Resolve each thread via GraphQL

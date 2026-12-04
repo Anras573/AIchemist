@@ -653,11 +653,11 @@ Interact with your Obsidian daily note for journaling, task tracking, and sessio
 
 ### Behavior
 
-| Type | Behavior |
-|------|----------|
-| Read | Automatic — no confirmation needed |
-| Append/prepend | Automatic |
-| Create | Automatic if note doesn't exist; confirms before overwriting |
+| Type | Operations | Behavior |
+|------|------------|----------|
+| **Read** | Read daily note contents | Automatic — no confirmation needed |
+| **Write** | Append/prepend content; create the note if it doesn't exist | Automatic |
+| **Destructive** | Overwrite existing content | Requires explicit confirmation |
 
 ---
 
@@ -682,11 +682,11 @@ Captures are formatted with a timestamp header, content, optional tags, and proj
 
 ### Behavior
 
-| Type | Behavior |
-|------|----------|
-| Append to existing note | Automatic |
-| Create note (target doesn't exist) | Automatic |
-| Overwrite existing content | Requires explicit confirmation |
+| Type | Operations | Behavior |
+|------|------------|----------|
+| **Write** | Append to existing note | Automatic |
+| **Write** | Create note (target doesn't exist) | Automatic |
+| **Destructive** | Overwrite existing content | Requires explicit confirmation |
 
 ---
 
@@ -831,7 +831,7 @@ Create an `AGENT.md` file at your vault root to give Claude context about your v
 
 **Source:** [`skills/pr-review-loop/SKILL.md`](../skills/pr-review-loop/SKILL.md)
 
-Self-scheduling polling loop that autonomously drives the GitHub Copilot PR review cycle. Detects review state, clusters and classifies comments, applies fixes with confidence-based gating, replies and resolves threads, then extracts lessons into `CLAUDE.md` and personal memory.
+Self-scheduling polling loop that autonomously drives the GitHub Copilot PR review cycle. Detects review state, clusters and classifies comments, applies fixes with confidence-based gating, replies and resolves threads, then extracts lessons into `CLAUDE.md` and personal memory. Each fix is checked against a check that is first shown to fail without it (a "scratch break"), and replies say whether the fix was verified.
 
 **Trigger phrases:** "pr review loop", "/pr-review-loop", "drive copilot review", "review loop", "start review loop", "copilot review loop", "run review loop".
 
@@ -871,7 +871,7 @@ Self-scheduling polling loop that autonomously drives the GitHub Copilot PR revi
 
 **Source:** [`skills/pr-review-loop-copilot/SKILL.md`](../skills/pr-review-loop-copilot/SKILL.md)
 
-Copilot-compatible manual-tick PR review loop for GitHub Copilot CLI. Keeps the same review/fix/resolve/learn workflow as `pr-review-loop`, but removes Claude-only scheduling and runtime sentinels.
+Copilot-compatible manual-tick PR review loop for GitHub Copilot CLI. Keeps the same review/fix/resolve/learn workflow as `pr-review-loop`, but removes Claude-only scheduling and runtime sentinels. Includes the same scratch-break verification of each fix.
 
 **Trigger phrases:** "pr review loop copilot", "/pr-review-loop-copilot", "run copilot review loop", "process copilot review comments", "manual review loop", "review loop tick".
 
@@ -1006,6 +1006,7 @@ Gets the plugin working on a machine. Diagnoses missing tools, environment varia
 | **Read** | `doctor`, `command -v`, check whether a variable is set (never its value), read settings | Automatic — no confirmation needed |
 | **Write** | Install tools, `docker pull`, `mempalace init` | Requires explicit user confirmation |
 | **Write** | Set `env` entries in `settings.json`, edit a shell profile, `git config`, write `obsidian.preferredVault` | Requires explicit user confirmation, with the exact change shown first |
+| **Interactive** | `calendar.sh login` (opens a browser), `gh`/`m365` auth | Tells you what will happen, then runs only after you confirm |
 
 Secrets are never written to `settings.json` or printed; the skill uses commands that print them (e.g. `CALDAV_PASSWORD_CMD`) instead.
 

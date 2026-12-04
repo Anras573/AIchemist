@@ -9,6 +9,7 @@ on:
       - 'docs/skills.md'
       - 'tools/docs-check/check-agent-docs.sh'
       - 'tools/docs-check/check-skill-docs.sh'
+      - 'tools/docs-check/check-skill-ops-sync.sh'
       - '.github/workflows/docs-check.yml'
   push:
     branches: [main]
@@ -19,6 +20,7 @@ on:
       - 'docs/skills.md'
       - 'tools/docs-check/check-agent-docs.sh'
       - 'tools/docs-check/check-skill-docs.sh'
+      - 'tools/docs-check/check-skill-ops-sync.sh'
       - '.github/workflows/docs-check.yml'
 
 # Least-privilege: this workflow only reads the repo to run a local
@@ -41,3 +43,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run skill docs check
         run: bash tools/docs-check/check-skill-docs.sh
+  skill-ops-sync:
+    name: Verify SKILL.md operations tables ↔ docs/skills.md sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run skill operations sync check
+        run: bash tools/docs-check/check-skill-ops-sync.sh
