@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.14.0](https://github.com/Anras573/AIchemist/compare/v3.13.0...v3.14.0) (2026-12-04)
+
+
+### Features
+
+* **hooks:** block agent from reading .env files ([#149](https://github.com/Anras573/AIchemist/issues/149)) ([ef865d1](https://github.com/Anras573/AIchemist/commit/ef865d1ac902f9e29b1923dcea7472286a91590e))
+* **skills:** add setup skill for diagnosing and configuring the plugin ([#144](https://github.com/Anras573/AIchemist/issues/144)) ([aeb5a93](https://github.com/Anras573/AIchemist/commit/aeb5a93701d67cd22c1c8f504fcd64d71bbeda9b))
+* **skills:** scratch-break verification and operations-table sync check ([#150](https://github.com/Anras573/AIchemist/issues/150)) ([78bf6f6](https://github.com/Anras573/AIchemist/commit/78bf6f63795ea2168e527b64cbe4bad957c1eeae))
+* **tools:** add sidebar nav and comment margin to scratchpad UI ([#148](https://github.com/Anras573/AIchemist/issues/148)) ([6b5a4dc](https://github.com/Anras573/AIchemist/commit/6b5a4dc9cb60b949db77786170421623a27e1fb2))
+* **tools:** run excalidraw MCP and canvas in docker ([#147](https://github.com/Anras573/AIchemist/issues/147)) ([bafb126](https://github.com/Anras573/AIchemist/commit/bafb1260101297dd756c99e97c29b0348bbd9b60))
+
 ## [3.13.0](https://github.com/Anras573/AIchemist/compare/v3.12.0...v3.13.0) (2026-11-22)
 
 
