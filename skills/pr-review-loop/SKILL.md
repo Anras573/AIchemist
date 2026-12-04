@@ -7,7 +7,7 @@ description: |
   Invoke with /pr-review-loop from a repo root on a feature branch with an open PR.
   Trigger phrases: "pr review loop", "/pr-review-loop", "drive copilot review",
   "review loop", "start review loop", "copilot review loop", "run review loop".
-version: 1.0.1
+version: 1.1.0
 ---
 
 # PR Review Loop Skill

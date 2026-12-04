@@ -4,7 +4,7 @@ description: |
   Copilot-compatible PR review loop for processing GitHub Copilot review comments in manual ticks. Fetches unresolved Copilot threads, clusters and fixes issues with confidence-based gating, replies and resolves threads, then extracts lessons into CLAUDE.md and REVIEW_LESSONS.md.
   Invoke with /pr-review-loop-copilot from a repo root on a feature branch with an open PR.
   Trigger phrases: "pr review loop copilot", "/pr-review-loop-copilot", "run copilot review loop", "process copilot review comments", "manual review loop", "review loop tick".
-version: 1.0.1
+version: 1.1.0
 ---
 
 # PR Review Loop (Copilot) Skill
