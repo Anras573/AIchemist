@@ -59,6 +59,34 @@ class RendererTests(unittest.TestCase):
         body = sp.render_markdown("```\n<b>x</b>\n```").body
         self.assertIn("<pre><code>&lt;b&gt;x&lt;/b&gt;</code></pre>", body)
 
+    def test_fence_under_a_list_item_stays_inside_the_item(self):
+        body = sp.render_markdown("1. run:\n\n   ```bash\n   echo a\n     echo b\n   ```\n\n2. next").body
+        self.assertEqual(body.replace("\n", "|"), "<ol><li>run:<pre><code>echo a|  echo b</code></pre></li><li>next</li></ol>")
+
+    def test_fence_directly_under_a_nested_item(self):
+        body = sp.render_markdown("- a\n  - b\n    ```\n    x\n    ```\n- c").body
+        self.assertEqual(body.replace("\n", "|"), "<ul><li>a<ul><li>b<pre><code>x</code></pre></li></ul></li><li>c</li></ul>")
+
+    def test_unindented_fence_after_a_list_is_not_part_of_the_item(self):
+        body = sp.render_markdown("- a\n```\nx\n```").body
+        self.assertEqual(body.replace("\n", "|"), "<ul><li>a</li></ul>|<pre><code>x</code></pre>")
+
+    def test_indented_fence_after_a_paragraph(self):
+        body = sp.render_markdown("text\n  ```\n  x\n  ```\nmore").body
+        self.assertEqual(body.replace("\n", "|"), "<p>text</p>|<pre><code>x</code></pre>|<p>more</p>")
+
+    def test_longer_fence_can_hold_a_shorter_one(self):
+        body = sp.render_markdown("````md\n```\ninner\n```\n````").body
+        self.assertEqual(body.replace("\n", "|"), "<pre><code>```|inner|```</code></pre>")
+
+    def test_closing_fence_cannot_carry_text(self):
+        body = sp.render_markdown("```\n```bash\n```").body
+        self.assertEqual(body.replace("\n", "|"), "<pre><code>```bash</code></pre>")
+
+    def test_backticks_closed_on_the_same_line_are_not_a_fence(self):
+        result = sp.render_markdown("```x``` then\n\n# After")
+        self.assertEqual([h[1] for h in result.headings], ["After"])
+
     def test_nested_lists(self):
         body = sp.render_markdown("- a\n  - b\n- c").body
         self.assertEqual(body, "<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>")

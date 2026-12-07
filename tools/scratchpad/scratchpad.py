@@ -384,6 +384,8 @@ _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 _LIST_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 _TABLE_SEP_RE = re.compile(r"^\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$")
 _HR_RE = re.compile(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$")
+# An opening fence may be indented. Its info string holds no backtick, so ```x``` on one line is inline code.
+_FENCE_RE = re.compile(r"^(\s*)(`{3,})[^`]*$")
 
 
 def _split_row(line):
@@ -398,7 +400,7 @@ def _split_row(line):
 def _starts_block(line, next_line):
     if not line.strip():
         return True
-    if (line.startswith("```") or line.startswith(":::") or line.startswith(">")
+    if (_FENCE_RE.match(line) or line.startswith(":::") or line.startswith(">")
             or _HEADING_RE.match(line) or _LIST_RE.match(line) or _HR_RE.match(line)):
         return True
     return bool(line.lstrip().startswith("|") and next_line is not None
@@ -408,7 +410,7 @@ def _starts_block(line, next_line):
 def _render_list(items):
     out = []
     stack = []
-    for indent, ordered, text in items:
+    for indent, ordered, text, blocks in items:
         tag = "ol" if ordered else "ul"
         while stack and indent < stack[-1][0]:
             out.append("</li></%s>" % stack.pop()[1])
@@ -422,7 +424,7 @@ def _render_list(items):
         else:
             out.append("<%s>" % tag)
             stack.append((indent, tag))
-        out.append("<li>" + render_inline(text))
+        out.append("<li>" + render_inline(text) + "".join(blocks))
     while stack:
         out.append("</li></%s>" % stack.pop()[1])
     return "".join(out)
@@ -504,11 +506,20 @@ def _is_table_start(line, next_line):
                 and _TABLE_SEP_RE.match(next_line.strip()))
 
 
+def _strip_indent(line, width):
+    """Remove up to `width` leading whitespace characters."""
+    return line[min(width, len(line) - len(line.lstrip())):]
+
+
 def _parse_fence(lines, i):
+    opening = _FENCE_RE.match(lines[i])
+    indent, ticks = len(opening.group(1)), len(opening.group(2))
+    # Closed by backticks alone, at least as many as opened it, so a longer fence can hold a shorter one.
+    closing = re.compile(r"^\s{0,%d}`{%d,}\s*$" % (indent + 3, ticks))
     code = []
     i += 1
-    while i < len(lines) and not lines[i].startswith("```"):
-        code.append(lines[i])
+    while i < len(lines) and not closing.match(lines[i]):
+        code.append(_strip_indent(lines[i], indent))
         i += 1
     return "<pre><code>%s</code></pre>" % html.escape("\n".join(code)), i + 1
 
@@ -552,14 +563,42 @@ def _parse_table(lines, i):
     return "".join(table), i
 
 
+def _indent_width(whitespace):
+    return len(whitespace.expandtabs(4))
+
+
+def _skip_blank(lines, i):
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    return i
+
+
+def _parse_item_blocks(lines, i, indent):
+    """Code fences indented under a list item. Returns (html blocks, next_index)."""
+    blocks = []
+    while True:
+        start = _skip_blank(lines, i)
+        fence = _FENCE_RE.match(lines[start]) if start < len(lines) else None
+        if not fence or _indent_width(fence.group(1)) <= indent:
+            return blocks, i
+        block, i = _parse_fence(lines, start)
+        blocks.append(block)
+
+
 def _parse_list(lines, i):
     items = []
     while i < len(lines):
         match = _LIST_RE.match(lines[i])
         if not match:
             break
-        items.append((len(match.group(1).expandtabs(4)), match.group(2)[0].isdigit(), match.group(3)))
-        i += 1
+        indent = _indent_width(match.group(1))
+        blocks, i = _parse_item_blocks(lines, i + 1, indent)
+        items.append((indent, match.group(2)[0].isdigit(), match.group(3), blocks))
+        if blocks:
+            # A blank line after the code must not restart the list (and its numbering).
+            following = _skip_blank(lines, i)
+            if following < len(lines) and _LIST_RE.match(lines[following]):
+                i = following
     return _render_list(items), i
 
 
@@ -592,7 +631,7 @@ def render_markdown(source, on_heading=None, on_decision=None):
         heading = _HEADING_RE.match(line)
         if not line.strip():
             i += 1
-        elif line.startswith("```"):
+        elif _FENCE_RE.match(line):
             block, i = _parse_fence(lines, i)
             out.append(block)
         elif line.startswith(":::decision"):
