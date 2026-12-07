@@ -50,9 +50,23 @@ Write numbered pages into the printed `path:` — `1-overview.md`, `2-options.md
 
 ### 2. Write pages
 
-Plain markdown. Supported: headings, paragraphs, bold/italic, inline code, fenced code, links, nested lists, tables, blockquotes, rules. Raw HTML is escaped, not rendered. Keep pages short; put a one-paragraph summary at the top of anything longer than five paragraphs.
+Plain markdown. Supported: headings, paragraphs, bold/italic, inline code, fenced code, links, nested lists, tables, blockquotes, rules, images from the pad folder. Raw HTML is escaped, not rendered. Keep pages short; put a one-paragraph summary at the top of anything longer than five paragraphs.
 
 Every heading gets a **Comment** button, and comments are anchored to the heading's slug, so keep headings stable once the user may have commented on them. A renamed or removed heading turns its comments into "Detached" items at the bottom of the page (still in the inbox until handled).
+
+#### Images and diagrams
+
+Save the file in the pad folder, next to the pages, and reference it by its file name:
+
+```markdown
+![Retry flow](retry-flow.svg)
+```
+
+- Types: `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`. The file name uses ASCII letters, digits, `.`, `-` and `_`, with no spaces or folders.
+- Anything else (a URL, a path, another file type) renders as a link, not an image.
+- For an Excalidraw diagram, draw it with the `excalidraw` skill, call `export_to_image` with `format: svg` and **no** `filePath`, and write the returned SVG into the pad. The MCP server runs in Docker without a volume mount, so a `filePath` would not reach the pad.
+- The page shows the exported file, not the live canvas: export again after changing the diagram, then ask the user to reload.
+- Mermaid code blocks are shown as code, not rendered.
 
 ### 3. Ask for decisions with decision blocks
 

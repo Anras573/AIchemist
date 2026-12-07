@@ -81,6 +81,7 @@ The shareable link publishes content externally, so check the diagram contains n
 
 ## Integration with Other Skills
 
+- **Scratchpad** — to show a diagram on a pad page, call `export_to_image` with `format: svg` and no `filePath`, save the returned SVG in the pad folder, and reference it as `![alt](name.svg)`.
 - **Brainstorming** — when a spec in `docs/specs/` has an architecture or flow section, offer an Excalidraw version if the user prefers visuals over Mermaid.
 - **Mermaid** — hand off when the user asks for Mermaid, or when Excalidraw is unavailable.
 
