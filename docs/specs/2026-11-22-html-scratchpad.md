@@ -33,7 +33,7 @@ skills/scratchpad/SKILL.md     agent instructions, trigger phrases, command tabl
 
 | Unit | Responsibility |
 |------|----------------|
-| Renderer | Markdown to HTML. Supported subset only: headings, lists, code, tables, links, `:::decision` blocks. HTML-escapes all text; no raw HTML passthrough. |
+| Renderer | Markdown to HTML. Supported subset only: headings, lists, code, tables, links, images stored in the pad folder, `:::decision` blocks. HTML-escapes all text; no raw HTML passthrough. |
 | Store | Reads and appends `comments.jsonl`; replays events to derive state. |
 | Server | Serves pages and a small POST API, backed by the store. |
 | CLI | `new`, `start`, `stop`, `inbox`, `wait`, `reply`, `done`, `pages`, `check`. Reads and writes through the store and does not need the server, except `start`/`stop`. |

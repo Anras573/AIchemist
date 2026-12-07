@@ -39,6 +39,14 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 DECISION_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 ANCHOR_RE = re.compile(r"^[\w-]{0,120}$")
 ANSWERS = ("proposal", "alternative")
+IMAGE_TYPES = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
+               ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
+# An SVG opened directly in the browser is a document: sandbox it so its scripts never run on this origin.
+IMAGE_HEADERS = {
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; sandbox",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Content-Type-Options": "nosniff",
+}
 
 
 class ScratchpadError(Exception):
@@ -82,14 +90,22 @@ def list_pages(pad_dir):
     return sorted(pages, key=natural_key)
 
 
-def pad_activity(pad_dir):
-    """Newest mtime among the pad folder, its comment log and its pages.
+def image_type(name):
+    """Content type for a servable image file name (a plain name inside the pad), else None."""
+    if not NAME_RE.match(name):
+        return None
+    return IMAGE_TYPES.get(os.path.splitext(name)[1].lower())
 
-    Appending a comment or editing a page changes that file's mtime but not the folder's.
+
+def pad_activity(pad_dir):
+    """Newest mtime among the pad folder, its comment log, its pages and its images.
+
+    Appending a comment, editing a page or re-exporting an image changes that file's mtime
+    but not the folder's.
     """
     newest = os.path.getmtime(pad_dir)
     for entry in os.listdir(pad_dir):
-        if entry == LOG_NAME or entry.endswith(".md"):
+        if entry == LOG_NAME or entry.endswith(".md") or image_type(entry):
             try:
                 newest = max(newest, os.path.getmtime(os.path.join(pad_dir, entry)))
             except OSError:
@@ -324,28 +340,44 @@ def _safe_url(url):
     return ":" not in url.split("/", 1)[0]
 
 
+_STASH_RE = re.compile(r"\x00(\d+)\x00")
+
+
+def _link_html(label, url):
+    """An <a> for an already escaped label and url; just the label if the url is unsafe."""
+    if not _safe_url(html.unescape(url)):
+        return label
+    return '<a href="%s">%s</a>' % (url, label)
+
+
 def render_inline(text):
     text = text.replace("\x00", "")
-    codes = []
+    stashed = []  # (finished html, plain text) pairs that later formatting must not touch
 
-    def stash(match):
-        codes.append(match.group(1))
-        return "\x00%d\x00" % (len(codes) - 1)
+    def stash(markup, plain):
+        stashed.append((markup, plain))
+        return "\x00%d\x00" % (len(stashed) - 1)
 
-    text = re.sub(r"`([^`]+)`", stash, text)
+    def code(match):
+        escaped = html.escape(match.group(1))
+        return stash("<code>%s</code>" % escaped, escaped)
+
+    def image(match):
+        alt, url = match.group(1), match.group(2)
+        alt = _STASH_RE.sub(lambda m: stashed[int(m.group(1))][1], alt)
+        # Only files in the pad are embedded; anything else stays a link so opening a page
+        # never fetches from another host.
+        if not image_type(html.unescape(url)):
+            return _link_html(alt or url, url)
+        return stash('<img src="%s" alt="%s">' % (url, alt), alt)
+
+    text = re.sub(r"`([^`]+)`", code, text)
     text = html.escape(text, quote=True)
-
-    def link(match):
-        label, url = match.group(1), match.group(2)
-        if not _safe_url(html.unescape(url)):
-            return label
-        return '<a href="%s">%s</a>' % (url, label)
-
-    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, text)
+    text = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", image, text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: _link_html(m.group(1), m.group(2)), text)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![*\w])\*([^*\n]+)\*(?![*\w])", r"<em>\1</em>", text)
-    return re.sub(r"\x00(\d+)\x00",
-                  lambda m: "<code>%s</code>" % html.escape(codes[int(m.group(1))]), text)
+    return _STASH_RE.sub(lambda m: stashed[int(m.group(1))][0], text)
 
 
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
@@ -660,6 +692,7 @@ nav a { color:var(--accent); text-decoration:none; overflow-wrap:anywhere; } nav
   .sp-notes { float:right; clear:right; width:19rem; margin:.2rem -21rem .6rem 0; }
 }
 a { color:var(--accent); }
+main img { max-width:100%; height:auto; background:#fff; border-radius:4px; }
 code, pre { background:var(--soft); border-radius:4px; font-size:.9em; } code { padding:.1em .3em; }
 pre { padding:.8rem; overflow-x:auto; } pre code { padding:0; }
 table { border-collapse:collapse; display:block; overflow-x:auto; } td, th { border:1px solid var(--line); padding:.3rem .6rem; }
@@ -884,6 +917,8 @@ class Handler(BaseHTTPRequestHandler):
         if len(parts) == 1:
             return self._pad_index(parts[0])
         if len(parts) == 2:
+            if image_type(parts[1]):
+                return self._image(parts[0], parts[1])
             return self._page(parts[0], parts[1])
         return self._error(404, "Not found")
 
@@ -914,6 +949,17 @@ class Handler(BaseHTTPRequestHandler):
             source = handle.read().decode("utf-8", "replace")
         state = Store(pad_dir).state()
         self._send(200, render_page(pad, page, source, state, list_pages(pad_dir)))
+
+    def _image(self, pad, name):
+        pad_dir, _ = self._locate(pad)
+        if not pad_dir:
+            return self._error(404, "Pad not found")
+        path = os.path.join(pad_dir, name)
+        if not os.path.isfile(path) or not inside(pad_dir, path):
+            return self._error(404, "Image not found")
+        with open(path, "rb") as handle:
+            data = handle.read()
+        self._send(200, data, image_type(name), IMAGE_HEADERS)
 
     # --- POST ----------------------------------------------------------------
 
