@@ -78,6 +78,20 @@ class RendererTests(unittest.TestCase):
     def test_paragraph_lines_are_joined(self):
         self.assertEqual(sp.render_markdown("one\ntwo").body, "<p>one two</p>")
 
+    def test_local_image_renders_as_img(self):
+        body = sp.render_markdown('![Flow *x* "q"](flow.svg)').body
+        self.assertEqual(body, '<p><img src="flow.svg" alt="Flow *x* &quot;q&quot;"></p>')
+
+    def test_code_in_image_alt_stays_plain_text(self):
+        body = sp.render_markdown("![the `<a>` flow](flow.png)").body
+        self.assertIn('alt="the &lt;a&gt; flow"', body)
+
+    def test_non_local_images_become_links_not_img(self):
+        for url in ("https://example.com/a.png", "../a.png", "/other-pad/a.png", "sub/a.png", "notes.txt"):
+            body = sp.render_markdown("![alt](%s)" % url).body
+            self.assertEqual(body, '<p><a href="%s">alt</a></p>' % url)
+        self.assertEqual(sp.render_markdown("![alt](javascript:x.png)").body, "<p>alt</p>")
+
     def test_valid_decision(self):
         md = ":::decision retry-limit\nproposal: Cap at 3\nalternative: Unlimited\npick: proposal\n:::"
         result = sp.render_markdown(md)
@@ -255,6 +269,16 @@ class PathTests(TempDirCase):
         os.utime(newer, (2000, 2000))
         self.assertEqual(sp.resolve_pad(self.root), "2026-11-01-active")
 
+    def test_a_new_image_counts_as_pad_activity(self):
+        older = os.path.join(self.root, "2026-11-01-drawing")
+        newer = os.path.join(self.root, "2026-11-02-quiet")
+        os.makedirs(older)
+        os.makedirs(newer)
+        open(os.path.join(older, "flow.svg"), "w").close()
+        os.utime(older, (1000, 1000))
+        os.utime(newer, (2000, 2000))
+        self.assertEqual(sp.resolve_pad(self.root), "2026-11-01-drawing")
+
     def test_symlink_escaping_the_home_is_not_a_pad(self):
         outside = tempfile.mkdtemp(prefix="scratchpad-outside-")
         self.addCleanup(shutil.rmtree, outside, True)
@@ -410,6 +434,41 @@ class ServerIntegrationTests(TempDirCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             self.get("/health", {"Host": "evil.example"})
         self.assertEqual(ctx.exception.code, 403)
+
+    def write_file(self, name, data):
+        with open(os.path.join(self.pad_dir, name), "wb") as handle:
+            handle.write(data)
+
+    def test_pad_images_are_served_with_locked_down_headers(self):
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+        png = bytes([137, 80, 78, 71, 13, 10, 26, 10, 0, 255])  # PNG magic plus binary bytes
+        self.write_file("flow.svg", svg)
+        self.write_file("shot.PNG", png)
+        for name, data, ctype in (("flow.svg", svg, "image/svg+xml"), ("shot.PNG", png, "image/png")):
+            with urllib.request.urlopen(self.url("/%s/%s" % (self.pad, name))) as response:
+                self.assertEqual(response.read(), data)
+                self.assertEqual(response.headers["Content-Type"], ctype)
+                self.assertIn("sandbox", response.headers["Content-Security-Policy"])
+                self.assertIn("default-src 'none'", response.headers["Content-Security-Policy"])
+                self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+                self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
+
+    def test_missing_images_and_images_outside_the_pad_are_not_served(self):
+        outside = tempfile.mkdtemp(prefix="scratchpad-outside-")
+        self.addCleanup(shutil.rmtree, outside, True)
+        with open(os.path.join(outside, "secret.png"), "wb") as handle:
+            handle.write(b"secret")
+        paths = ["/%s/nope.png" % self.pad, "/%s/..%%2fsecret.png" % self.pad,
+                 "/%s/..%%5csecret.png" % self.pad]
+        try:
+            os.symlink(os.path.join(outside, "secret.png"), os.path.join(self.pad_dir, "link.png"))
+            paths.append("/%s/link.png" % self.pad)
+        except (OSError, NotImplementedError):
+            pass
+        for path in paths:
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                self.get(path)
+            self.assertEqual(ctx.exception.code, 404, path)
 
     def test_index_pages_render(self):
         self.assertIn(self.pad, self.get("/")[1])
