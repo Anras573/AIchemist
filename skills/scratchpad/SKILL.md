@@ -50,7 +50,7 @@ Write numbered pages into the printed `path:` — `1-overview.md`, `2-options.md
 
 ### 2. Write pages
 
-Plain markdown. Supported: headings, paragraphs, bold/italic, inline code, fenced code, links, nested lists, tables, blockquotes, rules. Raw HTML is escaped, not rendered. Keep pages short; put a one-paragraph summary at the top of anything longer than five paragraphs.
+Plain markdown. Supported: headings, paragraphs, bold/italic, inline code, fenced code, links, nested lists, tables, blockquotes, rules. Raw HTML is escaped, not rendered. A fenced code block may be indented under a list item to stay part of it; use a longer fence (four backticks) to show a three-backtick block. There is no syntax highlighting, and fences inside blockquotes or with `~~~` are not supported. Keep pages short; put a one-paragraph summary at the top of anything longer than five paragraphs.
 
 Every heading gets a **Comment** button, and comments are anchored to the heading's slug, so keep headings stable once the user may have commented on them. A renamed or removed heading turns its comments into "Detached" items at the bottom of the page (still in the inbox until handled).
 
