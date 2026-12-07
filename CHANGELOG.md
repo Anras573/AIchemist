@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.15.0](https://github.com/Anras573/AIchemist/compare/v3.14.0...v3.15.0) (2026-12-07)
+
+
+### Features
+
+* **tools:** show images from the pad folder on scratchpad pages ([#151](https://github.com/Anras573/AIchemist/issues/151)) ([b477c83](https://github.com/Anras573/AIchemist/commit/b477c83075356dd81607dfc51e039a123c3e7bb1))
+
+
+### Bug Fixes
+
+* **tools:** render indented and longer code fences in scratchpad pages ([#152](https://github.com/Anras573/AIchemist/issues/152)) ([ce7638d](https://github.com/Anras573/AIchemist/commit/ce7638d16966f4aedfa5bf5b9b1ae5a8ad36d759))
+
 ## [3.14.0](https://github.com/Anras573/AIchemist/compare/v3.13.0...v3.14.0) (2026-12-04)
 
 
