@@ -64,7 +64,11 @@ Save the file in the pad folder, next to the pages, and reference it by its file
 
 - Types: `.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`. The file name uses ASCII letters, digits, `.`, `-` and `_`, with no spaces or folders.
 - Anything else (a URL, a path, another file type) renders as a link, not an image.
-- For an Excalidraw diagram, draw it with the `excalidraw` skill, call `export_to_image` with `format: svg` and **no** `filePath`, and write the returned SVG into the pad. The MCP server runs in Docker without a volume mount, so a `filePath` would not reach the pad.
+- For an Excalidraw diagram, draw it with the `excalidraw` skill, then export the canvas straight into the pad. This exports everything on the canvas, so check that it holds only what the page should show:
+  ```bash
+  ${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh export "<pad path>/retry-flow.png"
+  ```
+  Do not use the MCP `export_to_image` tool for this: its `filePath` stays inside the container.
 - The page shows the exported file, not the live canvas: export again after changing the diagram, then ask the user to reload.
 - Mermaid code blocks are shown as code, not rendered.
 

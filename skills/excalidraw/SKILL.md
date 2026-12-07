@@ -72,8 +72,16 @@ Then ask: "Does this look right? I can adjust the layout, add detail, or export 
 |--------|------|---------------------|
 | Save `.excalidraw` JSON | `export_scene` with `filePath` | "Write this to `<path>`?" |
 | Save for Obsidian (`.excalidraw.md`) | `export_scene` with a `.md` path | "Write this to `<path>`?" |
-| PNG / SVG | `export_to_image` | "Write this to `<path>`?" |
+| PNG / SVG | `canvas.sh export <path>` | "Write this to `<path>`?" |
 | Shareable link | `export_to_excalidraw_url` | "This uploads the diagram (encrypted) to excalidraw.com, and anyone with the link can view it. Create the link?" |
+
+**Saving to disk:** the MCP server runs in Docker without a volume mount, so a `filePath` passed to it does not reach your machine, PNG returns no image data without one, and the returned SVG can be hundreds of thousands of characters. For a PNG or SVG file, run this instead (it exports the whole canvas and replaces an existing file):
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh export "docs/diagrams/<topic>.png"
+```
+
+The folder must already exist, and an empty canvas is refused.
 
 Defaults for saved files: `docs/diagrams/<topic>.excalidraw`. Create `docs/diagrams/` if missing. If the target already exists, do not overwrite silently — ask whether to replace it or choose another name. Only proceed after the user confirms.
 
@@ -81,7 +89,7 @@ The shareable link publishes content externally, so check the diagram contains n
 
 ## Integration with Other Skills
 
-- **Scratchpad** — to show a diagram on a pad page, call `export_to_image` with `format: svg` and no `filePath`, save the returned SVG in the pad folder, and reference it as `![alt](name.svg)`.
+- **Scratchpad** — to show a diagram on a pad page, run `${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh export "<pad path>/name.png"` and reference it as `![alt](name.png)`. Do not use `export_to_image` for this (see below). No confirmation is needed for a file inside the pad.
 - **Brainstorming** — when a spec in `docs/specs/` has an architecture or flow section, offer an Excalidraw version if the user prefers visuals over Mermaid.
 - **Mermaid** — hand off when the user asks for Mermaid, or when Excalidraw is unavailable.
 

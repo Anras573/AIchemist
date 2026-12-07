@@ -112,13 +112,13 @@ The Excalidraw skill draws on a live canvas through an Excalidraw MCP server. Bo
 1. Docker installed and running
 2. The canvas container started before you use the skill:
    ```bash
-   tools/excalidraw/canvas.sh start     # also: stop | status
+   tools/excalidraw/canvas.sh start     # also: stop | status | export <file.png|file.svg>
    ```
    The canvas UI is then at <http://127.0.0.1:3000> (override the host port with `EXCALIDRAW_PORT`; it is bound to `127.0.0.1` only).
 
 The MCP container and the canvas container talk over a shared Docker network (`aichemist-excalidraw`) that `canvas.sh start` creates, so no `host.docker.internal` setup is needed. If the canvas is not running, the `excalidraw` MCP entry fails to start and the skill falls back to Mermaid.
 
-Images are pinned by digest: `ghcr.io/yctimlin/mcp_excalidraw` (MCP server, in `.mcp.json`) and `ghcr.io/yctimlin/mcp_excalidraw-canvas` (canvas, in `tools/excalidraw/canvas.sh`). Bump both together.
+Images are pinned by digest: `ghcr.io/yctimlin/mcp_excalidraw` (MCP server, in `.mcp.json`) and `ghcr.io/yctimlin/mcp_excalidraw-canvas` (canvas, in `tools/excalidraw/canvas.sh`). Bump both together, and check `canvas.sh export` afterwards: it calls the canvas server's `/api/export/image` route, which is not part of the MCP tools.
 
 ### Verify the server is working
 

@@ -962,7 +962,7 @@ All commands write only inside `SCRATCHPAD_HOME` and bind the server to `127.0.0
 
 ### Images and diagrams
 
-Pages can show images saved in the pad folder: `![Retry flow](retry-flow.svg)` (`.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`; plain file names only). Remote URLs and other paths render as links, so opening a page never fetches from another host. For Excalidraw diagrams the agent exports SVG and saves it into the pad; export again after changing the diagram. Mermaid code blocks are not rendered.
+Pages can show images saved in the pad folder: `![Retry flow](retry-flow.svg)` (`.svg`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`; plain file names only). Remote URLs and other paths render as links, so opening a page never fetches from another host. For Excalidraw diagrams the agent runs `tools/excalidraw/canvas.sh export <pad>/<name>.png`; export again after changing the diagram. Mermaid code blocks are not rendered.
 
 ### Decision blocks
 
