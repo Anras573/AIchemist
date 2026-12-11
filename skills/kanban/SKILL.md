@@ -40,15 +40,15 @@ Check the board for a duplicate, then `tasks_create` and attach the repo label. 
 ## Implement
 
 1. Pick a To-Do ticket with this repo's label, unless the user names one elsewhere. Read it and its comments (`task_comments_list`). Skip tickets that carry the `blocked` label, unless the user names one. A ticket in In progress belongs to another agent.
-2. Re-read the ticket's column, and if it is still in To-Do move it to In progress, then comment `Claimed by <session or agent id>`. Then re-read the comments: if an earlier `Claimed by` comment from another agent exists, leave the ticket to them and pick another. Do this before starting.
+2. Re-read the ticket's column, and if it is still in To-Do move it to In progress, then comment `Claimed by <session or agent id>`. Then re-read the comments. A claim is live if no `Released` comment comes after it. If the first live `Claimed by` comment is not yours, leave the ticket to that agent and pick another. Do this before starting.
 3. Do the work in the matching repo.
-4. Comment what changed, the branch or PR, and how it was verified. Move it to Review.
+4. Comment what changed, the branch or PR, and how it was verified. Comment `Released`, then move it to Review.
 
-If blocked, comment why, starting the comment with `Blocked:`, add the label `blocked` (create it if missing), and move it back to To-Do. Remove the label when the cause is resolved.
+If blocked, comment why, starting the comment with `Blocked:`, add the label `blocked` (create it if missing), comment `Released`, and move it back to To-Do. Remove the label when the cause is resolved.
 
 ## Review
 
-Take a ticket from Review that has this repo's label and no `reviewed` label. Check the change against the description, run it or its tests, and comment the findings.
+Take a ticket from Review that has this repo's label and no `reviewed` label. First comment `Reviewing: <session or agent id>`, then re-read the comments. A review claim is live if no `Review passed` or `Review failed` comment comes after it. If the first live `Reviewing:` comment is not yours, pick another ticket. Check the change against the description, run it or its tests, and comment the findings, starting the comment with `Review passed` or `Review failed`.
 
 - Problems: move it back to To-Do with a comment saying what to fix.
 - Passes: add the label `reviewed` (create it if missing), leave it in Review and say it passed. Remove `reviewed` whenever a ticket leaves Review or is moved to In progress.
