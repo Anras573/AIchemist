@@ -298,6 +298,31 @@ bd --db "$BD_DB" setup claude --stealth
 
 ---
 
+## Kanban Skill
+
+**Source:** [`skills/kanban/SKILL.md`](../skills/kanban/SKILL.md)
+
+Lets agents create, implement, review and close tickets on a [Vikunja](https://vikunja.io) board shared by all your git repos. Tickets move through To-Do → In progress → Review → Done, and each carries a label named after its repo, created when first needed.
+
+**Trigger phrases:** "create a ticket", "file a ticket", "show the tickets", "what's on the board", "implement the next ticket", "pick up a ticket", "review the tickets", "close the ticket", "implement and close it", "kanban", "Vikunja".
+
+### Operations
+
+| Type | Operations | Behavior |
+|------|------------|----------|
+| **Read** | List projects, columns, tickets, labels, comments | Automatic |
+| **Write** | Create a requested ticket or its repo label, comment, move between To-Do, In progress and Review | Automatic when it is part of what the user asked for |
+| **Write** | File a ticket the user did not ask for | Confirm: "Create this ticket?" (show title and description) |
+| **Write** | Move to Done | Only when the user asks ("close it", "implement and close it"). Passing review is not enough |
+| **Write** | Create the project or a column | Confirm: "Create [name] on your Vikunja instance?" |
+| **Destructive** | Delete a ticket, label, column or project | Confirm: "Delete [name]?" |
+
+### Requirements
+
+- Vikunja 2.7.0 or newer, connected as an MCP server named `vikunja` ([setup](configuration.md#vikunja-kanban))
+
+---
+
 ## Jira Skill
 
 **Source:** [`skills/jira/SKILL.md`](../skills/jira/SKILL.md)
