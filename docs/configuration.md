@@ -36,6 +36,20 @@ The `.mcp.json` file configures additional MCP servers not available as official
 
 ## Skill-Specific Setup
 
+### Vikunja (kanban)
+
+The `kanban` skill needs your own Vikunja instance with its MCP server enabled. The plugin does not ship this server, because the address and token are yours. It needs Vikunja 2.7.0 or newer.
+
+1. In Vikunja, go to **Settings → MCP** and create a token with write access.
+2. Add the server to Claude Code:
+   ```bash
+   claude mcp add --transport http --scope user vikunja https://<your-vikunja>/api/v2/mcp --header "Authorization: Bearer <token>"
+   ```
+   For Copilot CLI, run `/mcp add` and enter a remote HTTP server named `vikunja` with the same URL and an `Authorization: Bearer <token>` header.
+3. Create a project named `Development`, or tell the agent which project to use.
+
+---
+
 ### MemPalace
 
 MemPalace stores memories locally using ChromaDB and SQLite. No Docker, no cloud account, no API key required.

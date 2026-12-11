@@ -37,6 +37,7 @@ See [docs/installation.md](docs/installation.md) for alternative installation me
 - **Ticket Flow** — End-to-end workflow for taking a Jira ticket from definition to reviewed implementation
 - **Brainstorming** — Structured design dialogue with a hard gate before any implementation
 - **Beads** — AI-native task tracking with automatic sidecar storage outside your repo
+- **Kanban** — Create, implement, review and close tickets on a shared Vikunja board, labelled per repo
 - **Code Review** — Parallel review agents with confidence scoring and Jira integration
 - **Jira** — Issue management with confirmation gates for write operations
 - **Mermaid** — Generate diagrams (flowcharts, sequence, ER, C4, and more) as markdown
