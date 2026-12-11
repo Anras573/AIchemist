@@ -40,7 +40,7 @@ Check the board for a duplicate, then `tasks_create` and attach the repo label. 
 ## Implement
 
 1. Pick a To-Do ticket with this repo's label, unless the user names one elsewhere. Read it and its comments (`task_comments_list`). Skip tickets that carry the `blocked` label, unless the user names one. A ticket in In progress belongs to another agent.
-2. Re-read the ticket's column, and if it is still in To-Do move it to In progress, then comment `Claimed by <session or agent id>`. Re-read the comments: if an earlier `Claimed by` comment from someone else exists, move it back only if you moved it, and pick another ticket. Do this before starting.
+2. Re-read the ticket's column, and if it is still in To-Do move it to In progress, then comment `Claimed by <session or agent id>`. Then re-read the comments: if an earlier `Claimed by` comment from another agent exists, leave the ticket to them and pick another. Do this before starting.
 3. Do the work in the matching repo.
 4. Comment what changed, the branch or PR, and how it was verified. Move it to Review.
 
