@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.16.0](https://github.com/Anras573/AIchemist/compare/v3.15.0...v3.16.0) (2026-12-11)
+
+
+### Features
+
+* **skills:** kanban skill for Vikunja tickets ([#154](https://github.com/Anras573/AIchemist/issues/154)) ([365c2e8](https://github.com/Anras573/AIchemist/commit/365c2e89c9eee01470d073a3e75d788c372b76b1))
+
 ## [3.15.0](https://github.com/Anras573/AIchemist/compare/v3.14.0...v3.15.0) (2026-12-07)
 
 
