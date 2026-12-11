@@ -1,7 +1,7 @@
 ---
 name: ticket-flow
 description: |
-  This skill should be used when the user wants to work on a Jira ticket end-to-end. Trigger phrases: "work on ticket", "start ticket", "implement ticket", "pick up PROJ-123", "let's do PROJ-123", "work on [issue key]", or any mention of a Jira issue key alongside intent to implement.
+  This skill should be used when the user wants to work on a Jira ticket end-to-end. Trigger phrases: "work on ticket", "start ticket", "implement ticket", "pick up PROJ-123", "let's do PROJ-123", "work on [issue key]", or any mention of a Jira issue key alongside intent to implement. Not for tickets on a Vikunja kanban board (use kanban).
 
   Guides you through: loading the ticket, exploring the codebase, checking assumptions, implementing, and reviewing — before anything is pushed.
 version: 1.0.0

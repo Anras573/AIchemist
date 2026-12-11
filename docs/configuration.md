@@ -38,13 +38,14 @@ The `.mcp.json` file configures additional MCP servers not available as official
 
 ### Vikunja (kanban)
 
-The `kanban` skill needs your own Vikunja instance (2.7.0 or newer). The plugin does not ship this server, because the address and token are yours.
+The `kanban` skill needs your own Vikunja instance with its MCP server enabled. The plugin does not ship this server, because the address and token are yours. Check your instance's version and MCP endpoint in its own docs: the version (2.7.0 or newer) and the `/api/v2/mcp` path below were not verified here.
 
 1. In Vikunja, go to **Settings → MCP** and create a token with write access.
 2. Add the server to Claude Code:
    ```bash
    claude mcp add --transport http --scope user vikunja https://<your-vikunja>/api/v2/mcp --header "Authorization: Bearer <token>"
    ```
+   For Copilot CLI, add an equivalent HTTP server named `vikunja` to your MCP config with the same URL and `Authorization` header.
 3. Create a project named `Development`, or tell the agent which project to use.
 
 ---

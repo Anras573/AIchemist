@@ -1,7 +1,7 @@
 ---
 name: kanban
 description: |
-  This skill should be used when the user asks to work with tickets on their Vikunja kanban board: "create a ticket", "file a ticket", "show the tickets", "what's on the board", "implement the next ticket", "pick up a ticket", "review the tickets", "close the ticket", "implement and close it", or mentions "kanban" or "Vikunja". Not for Jira issue keys (use jira) or beads IDs (use beads).
+  This skill should be used when the user asks to work with tickets on their Vikunja kanban board: "create a ticket", "file a ticket", "show the tickets", "what's on the board", "implement the next ticket", "pick up a ticket", "review the tickets", "close the ticket", "implement and close it", or mentions "kanban" or "Vikunja". Not for Jira issue keys (use jira) or beads IDs (use beads). Use ticket-flow, not this skill, when the user means a Jira ticket.
 version: 1.0.0
 ---
 
@@ -31,7 +31,7 @@ Every ticket carries one label named after its git repo: the last path segment o
 
 Look it up with `labels_list` `{q: <name>}` and use the exact match. If there is none, create it with `labels_create`. Attach it with `do_action` `task_labels_create` `{task, label_id}`.
 
-Inside a repo, "the tickets" means the ones with that repo's label.
+Inside a repo, "the tickets" means the ones with that repo's label. Only list, implement or review tickets that carry it; never work on another repo's ticket in this checkout.
 
 ## Create
 
@@ -39,19 +39,19 @@ Check the board for a duplicate, then `tasks_create` and attach the repo label. 
 
 ## Implement
 
-1. Read the ticket and its comments (`task_comments_list`). Only take a ticket from To-Do, unless the user names one elsewhere. A ticket in In progress belongs to another agent.
-2. Move it to In progress before starting.
+1. Pick a To-Do ticket with this repo's label, unless the user names one elsewhere. Read it and its comments (`task_comments_list`). Skip tickets whose newest comment says they are blocked, unless the user names one. A ticket in In progress belongs to another agent.
+2. Re-read the ticket's column, and if it is still in To-Do move it to In progress before starting. If it has moved, pick another.
 3. Do the work in the matching repo.
 4. Comment what changed, the branch or PR, and how it was verified. Move it to Review.
 
-If blocked, comment why and move it back to To-Do.
+If blocked, comment why, starting the comment with `Blocked:`, add the label `blocked` (create it if missing), and move it back to To-Do. Remove the label when the cause is resolved.
 
 ## Review
 
-Take a ticket from Review. Check the change against the description, run it or its tests, and comment the findings.
+Take a ticket from Review that has this repo's label and no `reviewed` label. Check the change against the description, run it or its tests, and comment the findings.
 
 - Problems: move it back to To-Do with a comment saying what to fix.
-- Passes: leave it in Review and say it passed.
+- Passes: add the label `reviewed` (create it if missing), leave it in Review and say it passed. When a fix sends a ticket back to Review, remove `reviewed`.
 
 ## Operations
 
@@ -60,6 +60,7 @@ Take a ticket from Review. Check the change against the description, run it or i
 | **Read** | List projects, columns, tickets, labels, comments | Automatic |
 | **Write** | Create a requested ticket or its repo label, comment, move between To-Do, In progress and Review | Automatic when it is part of what the user asked for |
 | **Write** | File a ticket the user did not ask for | Confirm: "Create this ticket?" (show title and description) |
+| **Write** | Add the `blocked` or `reviewed` label to a ticket | Automatic as part of implementing or reviewing |
 | **Write** | Move to Done | Only when the user asks ("close it", "implement and close it"). Passing review is not enough |
 | **Write** | Create the project or a column | Confirm: "Create [name] on your Vikunja instance?" |
 | **Destructive** | Delete a ticket, label, column or project | Confirm: "Delete [name]?" |

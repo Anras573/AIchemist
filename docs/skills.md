@@ -313,13 +313,14 @@ Lets agents create, implement, review and close tickets on a [Vikunja](https://v
 | **Read** | List projects, columns, tickets, labels, comments | Automatic |
 | **Write** | Create a requested ticket or its repo label, comment, move between To-Do, In progress and Review | Automatic when it is part of what the user asked for |
 | **Write** | File a ticket the user did not ask for | Confirm: "Create this ticket?" (show title and description) |
+| **Write** | Add the `blocked` or `reviewed` label to a ticket | Automatic as part of implementing or reviewing |
 | **Write** | Move to Done | Only when the user asks ("close it", "implement and close it"). Passing review is not enough |
 | **Write** | Create the project or a column | Confirm: "Create [name] on your Vikunja instance?" |
 | **Destructive** | Delete a ticket, label, column or project | Confirm: "Delete [name]?" |
 
 ### Requirements
 
-- Vikunja 2.7.0 or newer, connected as an MCP server named `vikunja` ([setup](configuration.md#vikunja-kanban))
+- A Vikunja instance with MCP enabled (2.7.0 or newer per the setup notes, unverified), connected as an MCP server named `vikunja` ([setup](configuration.md#vikunja-kanban))
 
 ---
 
