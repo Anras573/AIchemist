@@ -39,8 +39,8 @@ Check the board for a duplicate, then `tasks_create` and attach the repo label. 
 
 ## Implement
 
-1. Pick a To-Do ticket with this repo's label, unless the user names one elsewhere. Read it and its comments (`task_comments_list`). Skip tickets that carry the `blocked` label, unless the user names one. A ticket in In progress belongs to another agent.
-2. Re-read the ticket's column, and if it is still in To-Do move it to In progress, then comment `Claimed by <session or agent id>`. Then re-read the comments. A claim is live if no `Released` comment comes after it. If the first live `Claimed by` comment is not yours, leave the ticket to that agent and pick another. Do this before starting.
+1. Pick a To-Do ticket with this repo's label, unless the user names one elsewhere. Read it and its comments (`task_comments_list`). Skip tickets that carry the `blocked` label, unless the user names one. A ticket in In progress belongs to another agent, unless the user names it as stuck: then it may be reclaimed.
+2. Re-read the ticket's column. If it is in To-Do, or the user named it and it is in any column except Done, move it to In progress and remove its `blocked` and `reviewed` labels, then comment `Claimed by <session or agent id>`. Then re-read the comments. A claim is live if no `Released` comment comes after it. If the first live `Claimed by` comment is not yours, leave the ticket to that agent and pick another. Do this before starting.
 3. Do the work in the matching repo.
 4. Comment what changed, the branch or PR, and how it was verified. Comment `Released`, then move it to Review.
 
