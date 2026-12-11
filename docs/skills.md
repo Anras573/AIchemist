@@ -320,7 +320,7 @@ Lets agents create, implement, review and close tickets on a [Vikunja](https://v
 
 ### Requirements
 
-- A Vikunja instance with MCP enabled (2.7.0 or newer per the setup notes, unverified), connected as an MCP server named `vikunja` ([setup](configuration.md#vikunja-kanban))
+- Vikunja 2.7.0 or newer with MCP enabled, connected as an MCP server named `vikunja` ([setup](configuration.md#vikunja-kanban))
 
 ---
 
