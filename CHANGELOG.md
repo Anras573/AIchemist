@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.16.1](https://github.com/Anras573/AIchemist/compare/v3.16.0...v3.16.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **tools:** make scratchpad comment threads collapsible ([#156](https://github.com/Anras573/AIchemist/issues/156)) ([4c9bd74](https://github.com/Anras573/AIchemist/commit/4c9bd74f304d45d01b845bde78f51030310e12e6))
+
 ## [3.16.0](https://github.com/Anras573/AIchemist/compare/v3.15.0...v3.16.0) (2026-12-11)
 
 
