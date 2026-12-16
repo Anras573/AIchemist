@@ -700,6 +700,7 @@ blockquote { border-left:3px solid var(--line); margin:1rem 0; padding:0 1rem; c
 .sp-toggle, .sp-answer, .sp-send { font:inherit; font-size:.8rem; cursor:pointer; border:1px solid var(--line);
   background:var(--soft); color:var(--fg); border-radius:4px; padding:.15rem .6rem; }
 .sp-toggle { opacity:.7; }
+.sp-threads > summary { cursor:pointer; color:var(--muted); font-size:.8rem; margin-top:.3rem; }
 .sp-form { display:none; margin:.4rem 0 1rem; } .sp-form.open { display:block; }
 .sp-form textarea { width:100%; box-sizing:border-box; min-height:5rem; font:inherit; background:var(--bg); color:var(--fg);
   border:1px solid var(--line); border-radius:4px; padding:.5rem; }
@@ -801,7 +802,10 @@ def render_page(pad, page, source, state, pages):
     def on_heading(level, text, slug):
         counter["n"] += 1
         form_id = "form-%d" % counter["n"]
-        threads = "".join(thread_html(c) for c in by_anchor.get(slug, []))
+        items = by_anchor.get(slug, [])
+        # Collapsible so a long thread can be hidden and not push the next section's button down.
+        threads = ('<details class="sp-threads" open><summary>%d comment%s</summary>%s</details>' % (
+            len(items), "" if len(items) == 1 else "s", "".join(thread_html(c) for c in items))) if items else ""
         return ('<div class="sp-notes"><button class="sp-toggle" data-form="%s" type="button">Comment</button>%s%s</div>' % (
             form_id, threads, _comment_form(form_id, slug, text)))
 

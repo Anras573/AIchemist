@@ -221,6 +221,14 @@ class StoreTests(TempDirCase):
         self.assertIn("Detached comments", page)
         self.assertIn("orphaned", page)
 
+    def test_section_threads_are_collapsible(self):
+        store = self.make_store()
+        store.add_comment("1-a", "head", "Head", "one")
+        store.add_comment("1-a", "head", "Head", "two")
+        page = sp.render_page("pad", "1-a", "# Head\n\n# Other\n", store.state(), ["1-a"])
+        self.assertEqual(page.count('<details class="sp-threads" open>'), 1)
+        self.assertIn("<summary>2 comments</summary>", page)
+
 
 class WaitTests(TempDirCase):
     def test_returns_after_quiet_window(self):
