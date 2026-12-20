@@ -2,7 +2,7 @@
 
 `DbContext` already is a repository and a unit of work, so **don't wrap it** in `IRepository<T>` (the standards say: no abstractions unless for external dependencies or testing, and don't wrap existing abstractions). Endpoints inject the `DbContext` directly. Reusable or non-trivial queries live in a small `Specification<T>` type per query shape, so filter logic isn't scattered as ad-hoc LINQ across handlers.
 
-For tests, use EF Core's SQLite in-memory provider or a real test database via `WebApplicationFactory` rather than mocking `DbContext`.
+For tests, never mock `DbContext` and never use the EF Core in-memory provider (it doesn't enforce constraints or translate queries like a real database). Run against the real database engine in a [Testcontainers](https://dotnet.testcontainers.org/) container, wired into `WebApplicationFactory`.
 
 ## Specification pattern
 

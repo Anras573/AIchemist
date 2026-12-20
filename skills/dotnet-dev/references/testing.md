@@ -70,14 +70,14 @@ Cover, for every public mutator: the happy path, the "already in that state" no-
 ## Integration tests
 
 - One test class per endpoint: `<Endpoint>Tests` (`SessionSignUpEndpointTests`).
-- Shared `CustomWebApplicationFactory` (swaps in a test database/config) and a `ClientFactory` helper that hands back an authenticated `HttpClient` so individual tests don't repeat login boilerplate.
+- Shared `CustomWebApplicationFactory` (points the app at a Testcontainers-managed database of the same engine as production, plus test config; never the EF Core in-memory provider) and a `ClientFactory` helper that hands back an authenticated `HttpClient` so individual tests don't repeat login boilerplate.
 - A `TestDataSeeder` populates known fixtures rather than each test hand-rolling entities inline.
 - Tests must run in any order and in parallel: no shared mutable static state; randomize any disk paths.
 - **Don't add `public partial class Program { }`.** On .NET 10+ the generated `Program` class is already accessible to test projects, so `WebApplicationFactory<Program>` works as-is (analyzer ASP0027 flags the declaration as unnecessary). Only add it when the project targets .NET 9 or earlier.
 
 ## Mocking
 
-Mock only external dependencies (`IEmailSender`, an HTTP client abstraction), never the code under test, and never `DbContext` — use a real provider. Entities are constructed directly via their `Create` factory since they have no external dependencies:
+Mock only external dependencies (`IEmailSender`, an HTTP client abstraction), never the code under test, and never `DbContext` — use a real database via Testcontainers, not the in-memory provider. Entities are constructed directly via their `Create` factory since they have no external dependencies:
 
 ```csharp
 var emailSender = Substitute.For<IEmailSender>();
