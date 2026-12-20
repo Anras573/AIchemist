@@ -1,76 +1,49 @@
-# Data Access: Repository + Specification
+# Data Access: DbContext + Specification
 
-No LINQ scattered across endpoint handlers, and no per-entity repository interfaces. One generic repository, plus a small `Specification<T>` type per distinct query shape.
+`DbContext` already is a repository and a unit of work, so **don't wrap it** in `IRepository<T>` (the standards say: no abstractions unless for external dependencies or testing, and don't wrap existing abstractions). Endpoints inject the `DbContext` directly. Reusable or non-trivial queries live in a small `Specification<T>` type per query shape, so filter logic isn't scattered as ad-hoc LINQ across handlers.
 
-## Generic repository
-
-`IRepository<T>` / `Repository<T>` wraps the `DbContext`, applies a specification's `Includes` and `Criteria`, and is injected wherever an endpoint needs one:
-
-```csharp
-using DnDSessionPlanner.Server.Infrastructure.Specifications;
-using Microsoft.EntityFrameworkCore;
-
-namespace DnDSessionPlanner.Server.Infrastructure.Repositories;
-
-public class Repository<T>(DbContext context) : IRepository<T> where T : class
-{
-    public async Task<T?> FirstOrDefaultAsync(ISpecification<T> specification, CancellationToken cancellationToken = default)
-    {
-        var query = context.Set<T>().AsQueryable();
-
-        foreach (var include in specification.Includes)
-        {
-            query = query.Include(include);
-        }
-
-        return await query.FirstOrDefaultAsync(specification.Criteria, cancellationToken);
-    }
-
-    public async Task<List<T>> ListAsync(ISpecification<T> specification, CancellationToken cancellationToken = default)
-    {
-        var query = context.Set<T>().AsQueryable();
-
-        foreach (var include in specification.Includes)
-        {
-            query = query.Include(include);
-        }
-
-        return await query.Where(specification.Criteria).ToListAsync(cancellationToken);
-    }
-
-    public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
-    {
-        await context.Set<T>().AddAsync(entity, cancellationToken);
-        await context.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
-        => await context.SaveChangesAsync(cancellationToken);
-}
-```
-
-Register it once in DI as `services.AddScoped(typeof(IRepository<>), typeof(Repository<>));` — no per-entity `SessionRepository : IRepository<Session>` boilerplate.
+For tests, never mock `DbContext` and never use the EF Core in-memory provider (it doesn't enforce constraints or translate queries like a real database). Run against the real database engine in a [Testcontainers](https://dotnet.testcontainers.org/) container, wired into `WebApplicationFactory`.
 
 ## Specification pattern
 
-`Specification<T>` is an abstract base with an abstract `Criteria` expression and a mutable `Includes` list, populated via a protected `AddInclude` helper:
+`Specification<T>` is an abstract base with an abstract `Criteria` expression, an optional ordering, and an `Includes` list populated via a protected `AddInclude` helper. A `WithSpecification` extension applies it to any `IQueryable<T>`:
 
 ```csharp
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 
 namespace DnDSessionPlanner.Server.Infrastructure.Specifications;
 
-public abstract class Specification<T> : ISpecification<T>
+internal abstract class Specification<T>
 {
+    private readonly List<Expression<Func<T, object>>> _includes = [];
+
     public abstract Expression<Func<T, bool>> Criteria { get; }
-    public List<Expression<Func<T, object>>> Includes { get; } = [];
+    public virtual Expression<Func<T, object>>? OrderBy => null;
+    public IReadOnlyList<Expression<Func<T, object>>> Includes => _includes;
 
     protected void AddInclude(Expression<Func<T, object>> includeExpression)
+        => _includes.Add(includeExpression);
+}
+
+internal static class SpecificationQueryExtensions
+{
+    public static IQueryable<T> WithSpecification<T>(this IQueryable<T> query, Specification<T> specification)
+        where T : class
     {
-        Includes.Add(includeExpression);
+        query = query.Where(specification.Criteria);
+
+        foreach (var include in specification.Includes)
+        {
+            query = query.Include(include);
+        }
+
+        return specification.OrderBy is { } orderBy ? query.OrderBy(orderBy) : query;
     }
 }
 ```
+
+Usage in an endpoint: `await db.Sessions.WithSpecification(spec).ToListAsync(cancellationToken)`. Add `.AsNoTracking()` for read-only endpoints, and call `db.SaveChangesAsync(cancellationToken)` yourself after mutations.
 
 Each distinct query shape gets its own `sealed class` in a `Specifications/` subfolder of the feature, named `<Entity>By<Criteria>Specification`. Filter values are constructor parameters; eager-loading is an opt-in `bool includeX = false` parameter that calls `AddInclude` conditionally:
 
@@ -80,7 +53,7 @@ using DnDSessionPlanner.Server.Infrastructure.Specifications;
 
 namespace DnDSessionPlanner.Server.Sessions.Specifications;
 
-public sealed class SessionByIdSpecification : Specification<Session>
+internal sealed class SessionByIdSpecification : Specification<Session>
 {
     private readonly SessionId _sessionId;
 
@@ -99,7 +72,7 @@ public sealed class SessionByIdSpecification : Specification<Session>
 ```
 
 ```csharp
-public sealed class SessionsByDateRangeSpecification : Specification<Session>
+internal sealed class SessionsByDateRangeSpecification : Specification<Session>
 {
     private readonly DateOnly _startDate;
     private readonly DateOnly _endDate;
@@ -117,9 +90,13 @@ public sealed class SessionsByDateRangeSpecification : Specification<Session>
 
     public override Expression<Func<Session, bool>> Criteria =>
         s => s.Date >= _startDate && s.Date <= _endDate;
+
+    public override Expression<Func<Session, object>> OrderBy => s => s.Date;
 }
 ```
 
+`Includes` is typed `Expression<Func<T, object>>`, which can't express `ThenInclude`. If a query needs nested includes, either use `AsSplitQuery`/projection in the endpoint, or extend the base with a string-based include.
+
 ## When to add a new specification vs. reuse one
 
-Add a new specification class per distinct filter shape. Don't add optional parameters to bend one specification into covering unrelated queries — a `SessionByIdSpecification` and a `SessionsByDateRangeSpecification` are separate types even though both query `Session`.
+Add a new specification class per distinct filter shape. Don't add optional parameters to bend one specification into covering unrelated queries — a `SessionByIdSpecification` and a `SessionsByDateRangeSpecification` are separate types even though both query `Session`. A one-off lookup used in a single place can stay inline on the `DbContext`; extract a specification when the query is reused or growing.

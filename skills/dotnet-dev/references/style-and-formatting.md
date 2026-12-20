@@ -10,14 +10,16 @@ Every `.csproj` (main and test projects) sets:
 <Nullable>enable</Nullable>
 ```
 
-Use the current .NET LTS/STS in place of `net10.0` if a newer one is out. Test projects additionally set `<IsPackable>false</IsPackable>`.
+For a **new** project use the current .NET LTS/STS in place of `net10.0` if a newer one is out. Never change the TFM, SDK or `<LangVersion>` of an existing project unless asked, and don't set C# newer than the TFM default. Test projects additionally set `<IsPackable>false</IsPackable>`.
 
 ## Language features (from `.editorconfig`)
 
 - **File-scoped namespaces** (`namespace Foo.Bar;`), not block-scoped.
 - **Primary constructors** preferred for classes that just capture constructor-injected dependencies (`public class Repository<T>(DbContext context)`).
 - **Collection expressions**: `[]` for empty/new collections, `[.. source.Select(...)]` for building a list from a projection.
-- **`var`** is *not* preferred by default (`csharp_style_var_*` are all off) — spell out the type unless it's genuinely apparent (e.g. `new(...)`).
+- **`var`** for locals (`csharp_style_var_*` are `true:silent`, so it is a preference, not enforced). Spell the type out when the right-hand side doesn't make it obvious.
+- **Visibility**: least exposure — `private` > `internal` > `protected` > `public`. Only make a type `public` when another assembly needs it (e.g. entities exercised by a separate test project; the rules avoid `InternalsVisibleTo`).
+- **Async naming**: async methods end in `Async` (`HandleAsync`, `ListAsync`).
 - Expression-bodied members: accessors, indexers, properties → yes; constructors, methods, operators, local functions → no (use a block body).
 - Pattern matching preferred over `as` + null-check or `is` + cast.
 - `using` directives: `System.*` sorted first, one group (not separated by blank lines).
@@ -28,7 +30,7 @@ Use the current .NET LTS/STS in place of `net10.0` if a newer one is out. Test p
 | Symbol | Style | Example |
 |---|---|---|
 | Types, namespaces, methods, properties, events | PascalCase | `SessionCreationService` |
-| Interfaces | `I` + PascalCase | `IRepository<T>` |
+| Interfaces | `I` + PascalCase | `IEmailSender` |
 | Type parameters | `T` + PascalCase | `TEntity` |
 | Local variables, parameters | camelCase | `sessionId` |
 | Private fields | `_camelCase` | `_players` |

@@ -6,7 +6,7 @@
 - Two constructors: a `private` parameterless one for EF Core materialization, and a `private` "real" one that takes the required fields. A `public static Create(...)` factory is the only public way to construct an instance.
 - Collections are encapsulated: a `private readonly List<T>` backing field, exposed publicly as `IReadOnlyCollection<T>` via `.AsReadOnly()`.
 - Guard clauses use `ArgumentNullException.ThrowIfNull(...)`, not manual `if (x is null) throw ...`.
-- Mutator methods that can no-op on an expected condition (already signed up, not signed up) return `bool` to signal outcome instead of throwing — reserve exceptions for programmer errors (null args), not expected business outcomes.
+- Mutator methods that can no-op on an expected condition (already signed up, not signed up) return `bool` to signal outcome instead of throwing — reserve exceptions for programmer errors (null args), not expected business outcomes. When a caller needs to know *why* something failed (several distinct failure reasons), return a `FluentResults` `Result` or a `OneOf<...>` instead of a bare `bool`.
 
 ```csharp
 using DnDSessionPlanner.Server.Users;
@@ -62,10 +62,10 @@ public sealed class Session
 
 ## Strongly-typed IDs
 
-Every aggregate root gets a `sealed record <Entity>Id(Guid Value)` instead of a raw `Guid`, to prevent mixing up IDs of different entity types at compile time.
+Every aggregate root gets a `sealed record <Entity>Id(Guid Value)` (`public` only if other assemblies need it) instead of a raw `Guid`, to prevent mixing up IDs of different entity types at compile time.
 
 - Static `New()` factory wraps `Guid.NewGuid()`.
-- Implicit conversions to/from `string` keep it ergonomic at API boundaries (route parameters, JWT claims) without scattering `.Value.ToString()` / `Guid.Parse(...)` everywhere.
+- `ToString()` returns the GUID text, and an explicit `TryParse` handles input from API boundaries (route parameters, JWT claims). Don't add an implicit `string -> Id` conversion: it hides a `Guid.Parse` that throws on malformed input, where the caller should get a 400.
 - The EF Core `ValueConverter` for the ID lives in the **same file**, right below the record.
 
 ```csharp
@@ -77,8 +77,19 @@ public sealed record SessionId(Guid Value)
 {
     public static SessionId New() => new(Guid.NewGuid());
 
-    public static implicit operator string(SessionId id) => id.Value.ToString();
-    public static implicit operator SessionId(string id) => new(Guid.Parse(id));
+    public override string ToString() => Value.ToString();
+
+    public static bool TryParse(string? value, out SessionId id)
+    {
+        if (Guid.TryParse(value, out var guid))
+        {
+            id = new SessionId(guid);
+            return true;
+        }
+
+        id = default!;
+        return false;
+    }
 }
 
 /// <summary>
