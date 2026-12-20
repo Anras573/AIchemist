@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.16.2](https://github.com/Anras573/AIchemist/compare/v3.16.1...v3.16.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **skills,agents:** align dotnet-dev skill with dotnet standards ([#158](https://github.com/Anras573/AIchemist/issues/158)) ([a7dca49](https://github.com/Anras573/AIchemist/commit/a7dca49771c7199bc7f82bdb9fc8818f7959ded8))
+
 ## [3.16.1](https://github.com/Anras573/AIchemist/compare/v3.16.0...v3.16.1) (2026-12-16)
 
 

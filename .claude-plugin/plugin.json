@@ -1,7 +1,7 @@
 {
   "name": "aichemist",
   "description": "Custom agents and skills for AI-assisted development",
-  "version": "3.16.1",
+  "version": "3.16.2",
   "author": {
     "name": "Anders Bo Rasmussen",
     "email": "anras573@gmail.com"
