@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.16.3](https://github.com/Anras573/AIchemist/compare/v3.16.2...v3.16.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **skills,agents,hooks:** repair plugin parts that silently did nothing ([#160](https://github.com/Anras573/AIchemist/issues/160)) ([b39b39c](https://github.com/Anras573/AIchemist/commit/b39b39cb6e9d133da0762d22f5c22d0251da4239))
+* **skills,agents:** bring DDD, TypeScript and code review guidance up to date ([#162](https://github.com/Anras573/AIchemist/issues/162)) ([8b871c9](https://github.com/Anras573/AIchemist/commit/8b871c9552f71e89f166bdcb91df6eacdc612272))
+* **skills,tools:** cut review, startup and context costs ([#163](https://github.com/Anras573/AIchemist/issues/163)) ([fbb272c](https://github.com/Anras573/AIchemist/commit/fbb272c41606b35134b5a311d49b1a20eafe3d60))
+
 ## [3.16.2](https://github.com/Anras573/AIchemist/compare/v3.16.1...v3.16.2) (2026-12-20)
 
 
