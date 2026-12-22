@@ -147,8 +147,7 @@ All review agents inherit behavior from the **Code Review Agent** (`agents/code-
 
 | Agent | Model | Focus | Additional Instructions |
 |-------|-------|-------|------------------------|
-| Guidelines Agent 1 | sonnet | Project conventions | Check diff against CLAUDE.md, AGENTS.md, and .github/copilot-instructions.md. Flag violations where you can quote the exact rule being broken. |
-| Guidelines Agent 2 | sonnet | Project conventions | Same as Agent 1 — redundancy to catch different violations. Review independently without seeing Agent 1's findings. |
+| Guidelines Agent | sonnet | Project conventions | Check diff against CLAUDE.md, AGENTS.md, and .github/copilot-instructions.md. Go through the rules one by one, not only the obvious ones. Flag violations where you can quote the exact rule being broken. |
 | Bug Detection Agent | opus | Logic errors | Scan for obvious bugs: syntax errors, type errors, null references, off-by-one errors, logic flaws. Focus only on the diff itself. Flag only issues you're certain about. |
 | Security Agent | opus | Vulnerabilities | Check for OWASP Top 10, injection vulnerabilities, auth/authz issues, hardcoded secrets, insecure data handling. Only flag clear vulnerabilities with exploitable paths. |
 | Hotspot Agent | haiku | Complexity risk | Run `agents/hotspot.agent.md` on the changed files. Append returned Risk Context block to review output. Merge any `HOTSPOT_FINDING` entries into the findings list as Warnings (confidence 85); a hotspot is a risk signal, never a Blocker. If `HOTSPOT_SKIPPED` is returned, add to Review Stats: "Hotspot analysis skipped — lizard not installed (macOS: `brew install lizard-analyzer`, other: `pip install lizard`)." |
@@ -192,24 +191,35 @@ Each agent must return:
 
 ### Step 6 – Validate Findings
 
-For each issue returned by the parallel agents, launch a **validation subagent**:
+First reduce the list, so nothing is validated for no reason:
 
-| Issue Type | Validator Model | Validation Task |
-|------------|-----------------|-----------------|
-| Bug/Logic errors | opus | Verify the bug exists — check if the flagged condition is actually true in the code |
-| Guideline violations | sonnet | Verify the rule exists in guidelines and applies to this file path |
-| Security issues | opus | Verify the vulnerability is exploitable and not a false positive |
+1. Drop findings with confidence < 80
+2. Merge duplicates: several agents may flag the same issue. Keep the highest confidence and name every source
 
-Provide the validator with: issue description, relevant code context, PR title/description. Rejected issues are filtered out.
+Then sort what is left into the groups below and launch **one validation subagent per non-empty group**, in parallel. Don't launch one per finding.
 
-**Hotspot findings are exempt from validation.** `HOTSPOT_FINDING` entries returned by the Hotspot Agent carry a fixed confidence of 85, given only to files that pass the agent's complexity and churn limits. Pass them directly to Step 7 aggregation without a validation subagent.
+| Group | Validator Model | Validation Task |
+|-------|-----------------|-----------------|
+| Security issues | opus | Verify each vulnerability is exploitable and not a false positive |
+| Bug/Logic errors | opus | Verify each bug exists — check if the flagged condition is actually true in the code |
+| Everything else (guidelines, language and domain design, Jira) | sonnet | Verify the quoted rule, standard or acceptance criterion exists, applies to this file, and is really broken |
+
+If a group has more than 10 findings, split it into batches of at most 10, one validator each.
+
+Give each validator its findings as a numbered list with location and description, the relevant code context, and the PR title/description. Tell it to:
+
+- judge every finding on its own by reading the code, not by how the others turned out
+- return one line per number: `<number>: CONFIRMED` or `<number>: REJECTED`, with a short reason
+
+Rejected issues are filtered out. If a number is missing from the answer, ask that validator again for the missing ones; never treat a finding without a verdict as confirmed.
+
+**Hotspot findings are exempt from validation.** `HOTSPOT_FINDING` entries returned by the Hotspot Agent carry a fixed confidence of 85, given only to files that pass the agent's complexity and churn limits. Pass them directly to Step 7 without a validation subagent.
 
 ### Step 7 – Aggregate Validated Findings
 
-1. Collect all validated issues (rejected issues already filtered)
-2. Deduplicate — multiple agents may flag the same issue
-3. Filter out issues with confidence < 80
-4. Categorize by severity:
+1. Collect all confirmed issues (duplicates, low-confidence and rejected issues are already gone)
+2. Add the hotspot findings
+3. Categorize by severity:
    - **90–100**: Blocker (must fix)
    - **80–89**: Warning/Suggestion (should fix)
 
@@ -241,7 +251,7 @@ Provide the validator with: issue description, relevant code context, PR title/d
 #### ⚠️ Warnings (confidence 80-89)
 | Issue | Location | Source | Confidence |
 |-------|----------|--------|------------|
-| [Description] | file.cs:87 | Guidelines Agent 1 | 82 |
+| [Description] | file.cs:87 | Guidelines Agent | 82 |
 
 ### Summary
 - X blocker(s), Y warning(s)

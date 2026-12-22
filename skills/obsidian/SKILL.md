@@ -44,33 +44,12 @@ Show the prompt, then **stop and wait for the user's reply before proceeding**. 
 | Delete a note | "This will delete '<note-name>'. Are you sure? (yes/no)" |
 | Permanently delete (skip trash) | "This will permanently delete '<note-name>' and cannot be undone. Are you sure? (yes/no)" |
 
-## Prerequisites
+## Setup
 
-### Obsidian Application
-
-The Obsidian desktop application must be installed and running. The CLI needs the Obsidian 1.12.7+ installer: turn on **Settings → General → Command line interface** and follow the prompt, which puts `obsidian` on your `PATH`.
-
-**CLI Location by Platform:**
-
-| Platform | CLI Path |
-|----------|----------|
-| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli` |
-| Linux | `~/.local/bin/obsidian` |
-| Windows | `C:\Users\<username>\AppData\Local\Obsidian\obsidian.exe` |
-
-For convenience, add an alias to your shell profile:
-
-```bash
-alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"
-```
-
-### Vault Setup
-
-You need an active Obsidian vault. Use `obsidian vaults` to list available vaults.
-
-## AGENT.md Support
-
-On first vault interaction, check for an `AGENT.md` file at the vault root and read it if present. This file describes the user's vault conventions (folder structure, tagging taxonomy, note types, etc.) — similar to how `CLAUDE.md` works for codebases. Don't prompt users to create one; just use it if present.
+- **Vault:** read `obsidian.preferredVault` from the config file, `${CLAUDE_PLUGIN_DATA}/config.json`. The old config file is `${CLAUDE_PLUGIN_ROOT}/config.json`.
+  **If the path is not filled in, or the file or key is missing, stop and read [obsidian-setup.md](../references/obsidian-setup.md) first.** It says where else to look and how to ask the user. Don't run any other vault command until a vault is known, and don't pick one yourself or use them all.
+- **CLI:** Obsidian must be running, with `obsidian` on the `PATH`. If the command is not found, see [obsidian-setup.md](../references/obsidian-setup.md) for the path per platform and the message to show.
+- **Vault conventions:** on first vault interaction, check for an `AGENT.md` file at the vault root and read it if present. It describes folder structure, tagging taxonomy, note types, etc., similar to how `CLAUDE.md` works for codebases. Don't prompt users to create one.
 
 ## CLI Command Reference
 
@@ -107,34 +86,13 @@ Global commands (like `vaults`) do **not** use `vault=` and are run standalone.
 - `path=<path>` uses exact file path; `file=<name>` resolves by name (wikilink-style)
 - Quote values with spaces: `content="My content here"`
 
-## Configuration
-
-Store the user's preferred vault in `${CLAUDE_PLUGIN_DATA}/config.json`, which survives plugin updates:
-
-```json
-{
-  "obsidian": {
-    "preferredVault": "My Vault"
-  }
-}
-```
-
-If `${CLAUDE_PLUGIN_DATA}` was not replaced with a real path (Copilot CLI), use `~/.config/aichemist/config.json` instead. If the file or key is missing there, check `${CLAUDE_PLUGIN_ROOT}/config.json`, where older versions kept it: use a value found there and copy it to the new location. The file is shared by several skills, so change only your own keys and create the folder if needed.
-
-**On first use**, if `obsidian.preferredVault` is not set:
-1. Run `obsidian vaults verbose` to list available vaults
-2. Prompt user to select one
-3. Before writing, ask for explicit confirmation:
-   > `I can remember your preferred Obsidian vault ("<vault-name>") for next time by saving it to config.json. Do you want me to save this preference? (yes/no)`
-4. If confirmed, save selection to config.json; otherwise use the selected vault for this request only
-
 **Vault name safety:** Always pass the vault name as a quoted variable expansion: `vault="$preferredVault"`. Characters such as `$`, backticks, and `"` inside the vault name are safe when the variable is expanded inside double quotes. Only refuse and ask the user to rename the vault if the name contains an embedded newline, which cannot be safely handled by standard shell quoting.
 
 ## Execution Steps
 
 ### 1. Load Configuration
 
-Read the preferred vault from `config.json` (see **Configuration** above). If missing, follow the first-use flow above.
+Read the preferred vault as described under **Setup**.
 
 ### 2. Execute Operation
 
@@ -288,29 +246,6 @@ obsidian vault="<preferredVault>" backlinks path="<note-path>" format=json
 # Find orphaned notes (no incoming links)
 obsidian vault="<preferredVault>" orphans
 ```
-
-## Error Handling
-
-### CLI Not Found
-
-```markdown
-**Obsidian CLI not found**
-
-Please verify:
-1. Obsidian is installed (1.12.7+ installer) and Settings → General → Command line interface is on
-2. On macOS, CLI is at: `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli`
-3. Consider adding an alias: `alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"`
-```
-
-## Platform Compatibility
-
-All examples use `obsidian` directly, assuming the user has added an alias for their platform. Recommend the appropriate alias if the CLI is not on `PATH`:
-
-| Platform | CLI path | Recommended alias |
-|----------|----------|-------------------|
-| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli` | `alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"` |
-| Linux | `~/.local/bin/obsidian` | usually already on `PATH` |
-| Windows (Git Bash / MSYS2) | `%LOCALAPPDATA%\Obsidian\obsidian.exe` | `alias obsidian="$LOCALAPPDATA/Obsidian/obsidian.exe"` |
 
 ## Additional Resources
 

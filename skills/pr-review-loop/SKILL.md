@@ -131,76 +131,13 @@ ScheduleWakeup(delaySeconds=120, reason="polling for Copilot review", noop=true,
 
 **If DONE:** Skip to Step 7 (Learning).
 
-**If REVIEWING:** Continue to Step 4.
+**If REVIEWING:** Continue to Steps 4 and 5.
 
 ---
 
-## Step 4 — Cluster and Classify Comments
+## Steps 4 and 5 — Classify Comments and Apply Fixes
 
-### Cluster by root cause
-
-Group threads that share the same underlying problem. Signs of the same root cause:
-- Nearly identical body text
-- Same file, different lines
-- Same concept mentioned (e.g. "IndentationError", "URL-encoding", "pagination")
-
-Treat each cluster as one fix unit. Name each cluster with a short label (e.g. "Python indentation in -c strings", "Missing URL encoding").
-
-### Classify each cluster
-
-**AUTO-FIX** (proceed without asking):
-- Style, formatting, naming conventions
-- Missing imports or unused imports
-- Mechanical, unambiguous bugs (wrong indentation, typo, missing quotes)
-- Comment/documentation mismatches with code
-- Changes contained to ≤ 3 lines in a single function
-
-**SHOW-FIRST** (present plan, wait for approval):
-- Pagination / data truncation risks
-- Input validation, URL encoding, injection risks
-- Architecture concerns (duplication, refactoring, separation of concerns)
-- Any change spanning > ~10 lines or multiple functions
-- Anything where multiple valid approaches exist
-
----
-
-## Step 5 — Apply Fixes
-
-### Auto-fix clusters
-Apply directly. Use your full tool access (Read, Edit) to make the changes. No need to explain before acting — just fix.
-
-### Show-first clusters
-Before touching any file, present a numbered plan:
-
-```
-The following comments need your review before I fix them:
-
-1. [Cluster name] — [1-line description of the fix]
-   Files affected: [list]
-   Approach: [1-2 sentences]
-
-2. ...
-
-Proceed with all? (yes / skip N / cancel)
-```
-
-Wait for the user's response before applying. Respect "skip N" to exclude specific items.
-
----
-### Prove each fix against a failing check (scratch break)
-
-A fix is only "verified" if the check that vouches for it can fail. A check that passes both with and without the fix proves nothing, so confirm it can fail before trusting it.
-
-For each cluster, pick the cheapest runnable check that exercises the flagged behavior: an existing test, the tool itself run on a minimal input, or a one-line reproduction of the comment's claim. Then:
-
-1. **Fail first.** Run the check with the fix absent (before applying the fix, or with it reverted in a scratch copy such as `git stash` or `git worktree add`). It must fail or reproduce the problem the comment describes.
-2. **Pass after.** Run it again with the fix applied. It must pass.
-3. **Vacuous check.** If the check passes in step 1 too, it cannot see this bug. Strengthen it or find another; do not count it as verification.
-4. **No runnable check** (doc wording, naming, style): that is fine, but do not call the fix verified.
-
-Never leave a scratch break in the working tree, and never stage or commit one: `git add` only the files you changed for the fix, then confirm `git status` shows nothing else.
-
-Record the outcome per cluster as `verified: <check>` or `not verified: <reason>`, and use it in the thread reply and commit message below. Do not claim more than was run.
+Read [pr-review-fixing.md](../references/pr-review-fixing.md) now and follow it. It covers clustering, which clusters may be fixed directly (**AUTO-FIX**) and which need approval first (**SHOW-FIRST**), and how to prove each fix. Don't edit any file before reading it.
 
 ---
 
@@ -274,110 +211,15 @@ ScheduleWakeup(delaySeconds=120, reason="waiting for Copilot re-review after pus
 
 ## Step 7 — Learning (DONE state only)
 
-When the state is `DONE`, Step 2 returned an empty list (no unresolved threads). To source lessons, fetch **all** Copilot-originated threads for this PR — including resolved ones — using the same GraphQL query from Step 2 but without the `isResolved: false` filter:
+Read [pr-review-learning.md](../references/pr-review-learning.md) now and follow it, with these settings:
 
-```bash
-gh api graphql -f query='
-  query($owner: String!, $repo: String!, $pr: Int!) {
-    repository(owner: $owner, name: $repo) {
-      pullRequest(number: $pr) {
-        reviewThreads(first: 100) {
-          nodes {
-            isResolved
-            comments(first: 1) {
-              nodes { author { login } body path line }
-            }
-          }
-        }
-      }
-    }
-  }
-' -F owner=OWNER -F repo=REPO -F pr=PR_NUMBER \
-  --jq '.data.repository.pullRequest.reviewThreads.nodes
-        | map(select(.comments.nodes[0]? != null and .comments.nodes[0].author.login == "copilot-pull-request-reviewer"))
-        | map(.comments.nodes[0].body)'
-```
-
-Extract the `body` of each thread's first comment as the lesson source.
-
-### Classify each lesson
-
-**Repo/language-specific** (applies to this codebase's language, patterns, or tooling):
-→ Append to `CLAUDE.md` in the repo root under a `## Code Review Lessons` section (create section if absent).
-
-Example:
-```markdown
-## Code Review Lessons
-
-- Python passed to `shell -c` must have no leading indentation — use a heredoc or semicolons
-- Always export shell variables before using them in Python heredocs
-```
-
-**Universal** (applies to any project, language-agnostic best practice):
-→ Write to personal Claude memory as a `feedback` type memory.
-
-Example memory body:
-```
-Always URL-encode path segments interpolated into HTTP request URLs.
-Why: unencoded reserved characters can break or redirect requests.
-How to apply: any time building a URL from user input or variable data.
-```
-
-### Confirm global gitignore before writing audit trail
-`REVIEW_LESSONS.md` will be written to the repo root as an untracked file. Before writing it, ensure it is in the global gitignore so it cannot be accidentally committed.
-
-Check if the entry already exists:
-```bash
-GLOBAL_IGNORE=$(git config --global core.excludesfile)
-GLOBAL_IGNORE=${GLOBAL_IGNORE:-${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore}
-GLOBAL_IGNORE="${GLOBAL_IGNORE/#\~/$HOME}"
-grep -qxF 'REVIEW_LESSONS.md' "$GLOBAL_IGNORE" 2>/dev/null
-```
-
-> **Note:** This check matches the exact line `REVIEW_LESSONS.md` only. If your gitignore already covers the file via a broader pattern (e.g. `*.md`, `REVIEW_LESSONS.*`), the check will still report it as absent and prompt you to add a duplicate entry. This is harmless — a redundant exact-match entry does not change gitignore behavior.
-
-If not present, ask:
-```
-REVIEW_LESSONS.md is not in your global gitignore ([path]). Add it? (yes / skip)
-```
-If confirmed, append:
-```bash
-mkdir -p "$(dirname "$GLOBAL_IGNORE")"
-echo 'REVIEW_LESSONS.md' >> "$GLOBAL_IGNORE"
-```
-If skipped, do not write `REVIEW_LESSONS.md` this tick.
-
-### Audit trail
-Once the gitignore is confirmed, append to `REVIEW_LESSONS.md` in the repo root (create if absent):
-
-```markdown
-## [DATE] — PR #NUMBER
-
-**PR:** [PR URL]
-
-### Lessons extracted
-
-**→ CLAUDE.md**
-- [lesson 1]
-
-**→ Personal memory**
-- [lesson 1]
-```
-
-### Confirm before CLAUDE.md commit
-If any repo-specific lessons were written to `CLAUDE.md`, show the diff and ask:
-```
-Ready to commit CLAUDE.md lessons to the branch. Proceed? (yes / skip)
-```
-Wait for confirmation. If confirmed:
-
-```bash
-git add CLAUDE.md
-git commit -m "docs(repo): add code review lessons from PR #[NUMBER]
-
-Co-Authored-By: Claude <noreply@anthropic.com>"
-git push
-```
+- **Universal lessons** go to personal Claude memory, one `feedback` memory each:
+  ```
+  Always URL-encode path segments interpolated into HTTP request URLs.
+  Why: unencoded reserved characters can break or redirect requests.
+  How to apply: any time building a URL from user input or variable data.
+  ```
+- **Commit trailer:** `Co-Authored-By: Claude <noreply@anthropic.com>`
 
 ### Print summary
 

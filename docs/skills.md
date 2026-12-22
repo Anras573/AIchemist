@@ -474,7 +474,7 @@ Comprehensive code review using parallel specialized agents, confidence-based fi
 ### Features
 
 **Parallel Review Agents:**
-- Guidelines agents (×2) — check code style and project conventions
+- Guidelines agent — checks code style and project conventions
 - Bugs agent — identifies logic errors and potential bugs
 - Security agent — scans for security vulnerabilities
 
@@ -486,6 +486,7 @@ Comprehensive code review using parallel specialized agents, confidence-based fi
 **Confidence Scoring:**
 - Each finding includes a confidence score (0–100)
 - Default threshold: 80 — findings below this are filtered out
+- Remaining findings are checked by one validator per group (security, bugs, everything else)
 - Reduces false positives and noise
 
 **Jira Integration:**
@@ -745,7 +746,7 @@ Search operations are read-only — no confirmation needed. Exception: on first 
 
 **Source:** [`skills/markitdown/SKILL.md`](../skills/markitdown/SKILL.md)
 
-Convert remote web pages, documents, and local files to clean, structured markdown.
+Convert remote web pages, documents, and local files to clean, structured markdown with [`tools/markitdown/markitdown.sh`](../tools/markitdown/markitdown.sh).
 
 **Trigger phrases:** "convert this URL to markdown", "fetch page as markdown", "get this page as markdown", "convert this webpage", "summarize this URL", "turn this page into markdown", "fetch and convert", "convert this file to markdown", "convert this PDF to markdown", "convert this document to markdown", "convert this DOCX to markdown".
 
@@ -761,7 +762,7 @@ Convert remote web pages, documents, and local files to clean, structured markdo
 | "convert https://example.com to markdown" | Fetch and convert a remote URL |
 | "get the Anthropic docs page as markdown" | Fetch a docs page |
 | "convert this data URI to markdown" | Convert inline base64 content |
-| "convert /path/to/report.pdf to markdown" | Convert a local file via `tools/markitdown/markitdown.sh` |
+| "convert /path/to/report.pdf to markdown" | Convert a local file |
 
 ### URI Support
 
@@ -770,14 +771,14 @@ Convert remote web pages, documents, and local files to clean, structured markdo
 | HTTPS URL | `https://docs.anthropic.com/...` |
 | HTTP URL | `http://example.com` |
 | Data URI | `data:text/html;base64,<content>` |
-| Local file | Use `tools/markitdown/markitdown.sh <path>` |
+| Local file | `reports/q3.pdf` |
 
 ### Behavior
 
 | Type | Behavior |
 |------|----------|
 | Remote URL conversion | Automatic — no confirmation needed |
-| Local file conversion | Automatic via `tools/markitdown/markitdown.sh` |
+| Local file conversion | Automatic — no confirmation needed |
 
 ### When to Prefer Markitdown Over WebFetch
 
