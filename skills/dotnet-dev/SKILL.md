@@ -9,7 +9,7 @@ version: 1.0.0
 
 Personal C# conventions distilled from [`Anras573/DnDSessionPlanner`](https://github.com/Anras573/DnDSessionPlanner), an ASP.NET Core + EF Core + React (Aspire-hosted) app. Apply these when writing new .NET code or reviewing someone else's.
 
-**Precedence:** the target repo's own `.editorconfig`/`CLAUDE.md`/existing code first, then `rules/dotnet-standards.md` (the `dotnet-agent` standards), then this skill. Where this skill and the rules disagree, the rules win — this skill adds structure and examples on top of them, it does not override them. In particular: least-exposure visibility, no wrapper abstractions over `DbContext`, NSubstitute over Moq for new projects, and the rules' testing guidance.
+**Precedence:** the target repo's own `.editorconfig`/`CLAUDE.md`/existing code first, then the `dotnet-standards` skill (load it if it is not already in context), then this skill. Where this skill and the standards disagree, the standards win — this skill adds structure and examples on top of them, it does not override them. In particular: least-exposure visibility, no wrapper abstractions over `DbContext`, NSubstitute over Moq for new projects, and the standards' testing guidance.
 
 ## Architecture
 

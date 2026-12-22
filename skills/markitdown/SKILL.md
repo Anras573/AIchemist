@@ -26,6 +26,8 @@ This skill uses a single MCP tool:
 mcp__markitdown__convert_to_markdown(uri: string) → string
 ```
 
+> **Tool names:** this skill writes them as `mcp__markitdown__<tool>`. When Claude Code loads the server from this plugin, the prefix is `mcp__plugin_aichemist_markitdown__`. Use whichever is available.
+
 The `uri` must be one of:
 - `https://` — remote URL (fetched at call time)
 - `http://` — remote URL (plain HTTP)

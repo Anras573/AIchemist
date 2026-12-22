@@ -11,7 +11,8 @@
 #
 # An env file is `.env`, `.env.<anything>` or `<anything>.env`, except template
 # names that hold no secrets: .env.example, .env.sample, .env.template,
-# .env.dist, .env.defaults.
+# .env.dist, .env.defaults. Code such as process.env or import.meta.env in a
+# Bash command is not a file and is let through.
 #
 # Best-effort safeguard against accidents, not a security boundary: it cannot
 # see through indirection such as `cat $(echo .e)nv` or a script that reads the
@@ -36,6 +37,8 @@ import sys
 
 SAFE_SUFFIXES = (".example", ".sample", ".template", ".dist", ".defaults")
 WORD_RE = re.compile(r"[^\s\x27\"`=<>|;&()]+")
+# process.env and friends: code in a search pattern or one-liner, not a file.
+CODE_ENV_RE = re.compile(r"(?:^|[^\w-])(?:process|import\.meta|Deno|Bun)\.env$")
 # Quoted commit/tag messages are prose, not file paths.
 MESSAGE_RE = re.compile(r"(\s(?:-m|--message)[=\s]*)(\"[^\"]*\"|\x27[^\x27]*\x27)")
 
@@ -52,9 +55,17 @@ def is_env_path(path):
     return bool(path) and is_env_name(os.path.basename(str(path).rstrip("/")))
 
 
+def is_code_expression(word):
+    # A word with a slash is a path, so ./process.env stays blocked. Backslashes
+    # are dropped because a regex search writes process\.env.
+    return "/" not in word and bool(CODE_ENV_RE.search(word.replace("\\", "")))
+
+
 def glob_hits_env(pattern):
     # A grep glob such as "*.env" or ".env*" is judged by its literal parts.
     pattern = str(pattern or "")
+    if not pattern.strip("*/"):
+        return False  # matches every file: no narrower than a grep without a glob
     if is_env_name(pattern):
         return True
     return any(fnmatch.fnmatch(sample, pattern) for sample in (".env", ".env.local"))
@@ -62,7 +73,8 @@ def glob_hits_env(pattern):
 
 def bash_hits_env(command):
     command = MESSAGE_RE.sub(r"\1", command)
-    return any(is_env_path(word) for word in WORD_RE.findall(command))
+    return any(is_env_path(word) and not is_code_expression(word)
+               for word in WORD_RE.findall(command))
 
 
 def blocked_target(tool, ti):

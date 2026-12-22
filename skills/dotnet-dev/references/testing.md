@@ -1,6 +1,6 @@
 # Testing Conventions
 
-Two test projects: `<Project>.Tests` for fast unit tests against domain/pure logic, `<Project>.IntegrationTests` for full-stack HTTP tests through a `WebApplicationFactory`. These follow the testing guidance in `rules/dotnet-standards.md`; this file adds the project layout and examples.
+Two test projects: `<Project>.Tests` for fast unit tests against domain/pure logic, `<Project>.IntegrationTests` for full-stack HTTP tests through a `WebApplicationFactory`. These follow the testing guidance in the `dotnet-standards` skill; this file adds the project layout and examples.
 
 ## Framework
 

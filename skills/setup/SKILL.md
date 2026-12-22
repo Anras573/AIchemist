@@ -27,7 +27,7 @@ This skill orchestrates; it does not duplicate. `tools/bootstrap/bootstrap-machi
 | **Read** | Run `doctor`, `command -v`, check whether a variable is *set* (never print its value), read `settings.json`, `git config` | Automatic — no confirmation needed |
 | **Write** | Run `bootstrap-machine.sh install`, install a tool, `docker pull`, `mempalace init` | Requires explicit user confirmation |
 | **Write** | Add or change a variable under `env` in `settings.json`, edit a shell profile, `git config` | Requires explicit user confirmation — show the exact change first |
-| **Write** | Write `obsidian.preferredVault` to `${CLAUDE_PLUGIN_ROOT}/config.json` | Requires explicit user confirmation |
+| **Write** | Write `obsidian.preferredVault` to `${CLAUDE_PLUGIN_DATA}/config.json` | Requires explicit user confirmation |
 | **Interactive** | `calendar.sh login` (opens a browser), `gh`/`m365` auth | Tell the user what will happen, then run only after they confirm |
 
 ### Confirmation Prompts
@@ -87,7 +87,7 @@ List what was changed (files edited, variables set, tools installed), what still
 | Integration | Skills | Tools needed | Variables / config | Verify |
 |-------------|--------|--------------|--------------------|--------|
 | **Core** | all | `jq`, `python3` (3.7+), `node`, `uv` | – | `command -v jq python3 node uv` |
-| **Obsidian** | `obsidian`, `daily-note`, `capture`, `research` | Obsidian desktop app v1.5.0+ (running) | Vault saved as `obsidian.preferredVault` in `config.json`; `OBSIDIAN_VAULT` is read only by the skill-suggester hook — exporting it alone does **not** configure the Obsidian skills, so always save the vault to `config.json` | `obsidian vaults` |
+| **Obsidian** | `obsidian`, `daily-note`, `capture`, `research` | Obsidian desktop app, 1.12.7+ installer (running), with Settings → General → Command line interface on | Vault saved as `obsidian.preferredVault` in `config.json`; `OBSIDIAN_VAULT` is read only by the skill-suggester hook — exporting it alone does **not** configure the Obsidian skills, so always save the vault to `config.json` | `obsidian vaults` |
 | **Calendar — Microsoft 365** | `calendar` | `python3`, `m365` (`npm i -g @pnp/cli-microsoft365`) | `MSGRAPH_APP_ID`, `MSGRAPH_TENANT_ID`; one-time `calendar.sh login` | `tools/calendar/calendar.sh provider` |
 | **Calendar — iCloud/CalDAV** | `calendar` | `python3` | `CALDAV_USERNAME`; `CALDAV_PASSWORD_CMD` (preferred) or `CALDAV_PASSWORD`; `CALDAV_URL` for non-iCloud servers | `tools/calendar/calendar.sh check` |
 | **PostgreSQL** | `postgresql` | `psql` | `POSTGRES_URL` | `psql "$POSTGRES_URL" --no-password -c 'SELECT 1'` |
@@ -109,7 +109,7 @@ Source of truth for details: each skill's `SKILL.md`, [`docs/configuration.md`](
 |-----------------|-----------|-----|
 | Variable Claude Code and its hooks need (`AICHEMIST_GATE*`, `POSTGRES_URL`, `CALDAV_*`, `MSGRAPH_*`, `AICHEMIST_BEADS_HOME`) | `env` in `~/.claude/settings.json` (all projects) or `.claude/settings.local.json` (one project, not committed) | Reaches the agent's shell and hooks without a shell profile; takes effect after a restart |
 | Variable also needed outside Claude Code (shell, Copilot CLI) | Shell profile (`~/.zshrc`, `~/.bash_profile`) | Shared with every terminal |
-| Obsidian vault choice | `${CLAUDE_PLUGIN_ROOT}/config.json` (`obsidian.preferredVault`) | Where the Obsidian skills already read it; the file is git-ignored |
+| Obsidian vault choice | `${CLAUDE_PLUGIN_DATA}/config.json` (`obsidian.preferredVault`); `~/.config/aichemist/config.json` in Copilot CLI | Where the Obsidian skills read it; survives plugin updates, unlike the plugin folder. Copy over any `config.json` still in `${CLAUDE_PLUGIN_ROOT}` |
 | Per-repo opt-in (commit gate) | `git config aichemist.gate true` | Never a marker file in the repo — an untrusted clone could ship one |
 
 To edit `settings.json`, defer to the `update-config` skill when available: it merges rather than overwrites and validates the result. Never replace the whole file. Read it first and change only the keys being added.

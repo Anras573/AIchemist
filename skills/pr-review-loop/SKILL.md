@@ -23,7 +23,7 @@ Each invocation is one polling tick. Use `ScheduleWakeup` to keep the loop alive
 | **Write** | Edit source files to fix AUTO-FIX clusters | Automatic |
 | **Write** | Edit source files to fix SHOW-FIRST clusters | Requires approval before applying |
 | **Write** | Commit and push fixes | Requires explicit confirmation before each commit/push |
-| **Write** | Post replies and resolve threads on GitHub | Automatic after fixes are confirmed |
+| **Write** | Post replies and resolve threads on GitHub | Automatic after the confirmed push succeeds |
 | **Write** | Append lessons to `CLAUDE.md` | Automatic |
 | **Write** | Commit `CLAUDE.md` lessons to branch | Requires explicit confirmation |
 | **Write** | Append to `REVIEW_LESSONS.md` (repo root, untracked until gitignore confirmed) | Automatic after gitignore confirmation |
@@ -125,9 +125,8 @@ else:
 
 **If WAITING:** Print `"Waiting for Copilot to review [HEAD_REF_OID, first 7 chars]... (last Copilot review: [LAST_REVIEW_TS or 'none'])"` then schedule next tick:
 ```
-# <<pr-review-loop-dynamic>> is a Claude Code runtime sentinel — the harness resolves
-# it to re-invoke this skill with the same dynamic loop context on the next tick.
-ScheduleWakeup(delaySeconds=120, reason="polling for Copilot review", prompt="<<pr-review-loop-dynamic>>")
+# The prompt is what runs on wake-up, so it names this skill's command.
+ScheduleWakeup(delaySeconds=120, reason="polling for Copilot review", noop=true, prompt="/aichemist:pr-review-loop")
 ```
 
 **If DONE:** Skip to Step 7 (Learning).
@@ -205,29 +204,9 @@ Record the outcome per cluster as `verified: <check>` or `not verified: <reason>
 
 ---
 
-## Step 6 — Reply, Resolve, Commit, Push
+## Step 6 — Commit, Push, Reply, Resolve
 
 After all fixes are applied:
-
-### Reply to each resolved thread
-Reply to threads **sequentially** — do not run these in parallel, as a failure on one will cancel the others.
-For each thread you fixed, post a reply using the first comment's `databaseId`:
-
-```bash
-gh api --method POST /repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies \
-  --field body="Fixed: [one-line description of what was changed] ([verified: check] or [not verified: reason])"
-```
-
-### Resolve each thread via GraphQL
-```bash
-gh api graphql -f query='
-  mutation($threadId: ID!) {
-    resolveReviewThread(input: {threadId: $threadId}) {
-      thread { isResolved }
-    }
-  }
-' -f threadId="THREAD_ID"
-```
 
 ### Confirm before commit/push
 Print the list of changed files and cluster names, then ask:
@@ -253,11 +232,33 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 git push
 ```
 
+Only continue once the push has succeeded. If the user cancels or the push fails, do not reply to or resolve any thread, so a resolved thread always means a landed fix.
+
+### Reply to each resolved thread
+Reply to threads **sequentially** — do not run these in parallel, as a failure on one will cancel the others.
+For each thread you fixed, post a reply using the first comment's `databaseId`:
+
+```bash
+gh api --method POST /repos/OWNER/REPO/pulls/PR_NUMBER/comments/COMMENT_ID/replies \
+  --field body="Fixed: [one-line description of what was changed] ([verified: check] or [not verified: reason])"
+```
+
+### Resolve each thread via GraphQL
+```bash
+gh api graphql -f query='
+  mutation($threadId: ID!) {
+    resolveReviewThread(input: {threadId: $threadId}) {
+      thread { isResolved }
+    }
+  }
+' -f threadId="THREAD_ID"
+```
+
 ### Re-request Copilot review
 ```bash
 # Order matters: 2>&1 redirects stderr to stdout FIRST (captured into $err),
 # then >/dev/null discards stdout. Reversing the order would discard stderr too.
-if ! err=$(gh pr edit --add-reviewer copilot-pull-request-reviewer 2>&1 >/dev/null); then
+if ! err=$(gh pr edit --add-reviewer "@copilot" 2>&1 >/dev/null); then
   echo "Warning: failed to re-request Copilot review: $err"
 fi
 ```
@@ -266,7 +267,7 @@ Then print: `"Pushed fixes and requested re-review. Waiting for Copilot..."`
 
 Schedule next tick:
 ```
-ScheduleWakeup(delaySeconds=120, reason="waiting for Copilot re-review after push", prompt="<<pr-review-loop-dynamic>>")
+ScheduleWakeup(delaySeconds=120, reason="waiting for Copilot re-review after push", noop=false, prompt="/aichemist:pr-review-loop")
 ```
 
 ---

@@ -363,7 +363,7 @@ Before any write operation, you'll see a confirmation prompt:
 
 On first use, the skill prompts to fetch and cache your Atlassian user info. This enables faster queries using `currentUser()` in JQL.
 
-Config is stored at `${CLAUDE_PLUGIN_ROOT}/config.json` and excluded from version control.
+Config is stored at `${CLAUDE_PLUGIN_DATA}/config.json` (`~/.config/aichemist/config.json` in Copilot CLI), which survives plugin updates.
 
 ## Playwright Skill
 
@@ -736,7 +736,7 @@ Results show title, path, and a matching excerpt. Follow up with "read 1" to ope
 
 ### Behavior
 
-Search operations are read-only — no confirmation needed. Exception: on first use, the skill prompts you to select a vault and saves the preference to `${CLAUDE_PLUGIN_ROOT}/config.json`.
+Search operations are read-only — no confirmation needed. Exception: on first use, the skill prompts you to select a vault and saves the preference to `${CLAUDE_PLUGIN_DATA}/config.json`.
 
 ---
 
@@ -824,11 +824,11 @@ General-purpose Obsidian vault management for tasks, tags, properties, file oper
 
 ## Obsidian Prerequisites (all Obsidian skills)
 
-1. **Obsidian desktop app:** Version 1.5.0 or later (CLI included)
+1. **Obsidian desktop app:** 1.12.7+ installer, with **Settings → General → Command line interface** turned on
 2. **Obsidian running:** The CLI communicates with the running application
 3. **At least one vault:** Created and configured in Obsidian
 
-Vault preference is stored in `${CLAUDE_PLUGIN_ROOT}/config.json` on first use. All Obsidian skills read from the same config key (`obsidian.preferredVault`).
+Vault preference is stored in `${CLAUDE_PLUGIN_DATA}/config.json` on first use. All Obsidian skills read from the same config key (`obsidian.preferredVault`).
 
 ### AGENT.md (Recommended)
 
@@ -881,7 +881,7 @@ Self-scheduling polling loop that autonomously drives the GitHub Copilot PR revi
 | **Write** | Commit and push fixes | Requires explicit confirmation |
 | **Write** | Append lessons to `CLAUDE.md` | Automatic |
 | **Write** | Commit `CLAUDE.md` lessons to branch | Requires explicit confirmation |
-| **Write** | Post replies, resolve threads | Automatic after confirmation |
+| **Write** | Post replies, resolve threads | Automatic after the confirmed push succeeds |
 | **Write** | Append to `REVIEW_LESSONS.md` (repo root, untracked) | Automatic after gitignore confirmation |
 | **Write** | Update global gitignore (`core.excludesfile`) | Requires explicit confirmation |
 
@@ -917,7 +917,7 @@ Copilot-compatible manual-tick PR review loop for GitHub Copilot CLI. Keeps the 
 | **Write** | Edit files (AUTO-FIX clusters) | Automatic |
 | **Write** | Edit files (SHOW-FIRST clusters) | Requires approval |
 | **Write** | Commit and push fixes | Requires explicit confirmation |
-| **Write** | Post replies, resolve threads | Automatic after confirmation |
+| **Write** | Post replies, resolve threads | Automatic after the confirmed push succeeds |
 | **Write** | Append lessons to `CLAUDE.md` | Automatic |
 | **Write** | Commit `CLAUDE.md` lessons to branch | Requires explicit confirmation |
 | **Write** | Append to `REVIEW_LESSONS.md` (repo root, untracked until gitignore confirmed) | Automatic after gitignore confirmation |
@@ -936,7 +936,7 @@ Copilot-compatible manual-tick PR review loop for GitHub Copilot CLI. Keeps the 
 
 **Source:** [`skills/dotnet-dev/SKILL.md`](../skills/dotnet-dev/SKILL.md)
 
-Personal C#/.NET conventions to apply when writing, generating, reviewing, or scaffolding .NET code — distilled from [`Anras573/DnDSessionPlanner`](https://github.com/Anras573/DnDSessionPlanner) (ASP.NET Core minimal APIs, vertical-slice architecture, EF Core with the specification pattern, xunit + NSubstitute). Where it overlaps `rules/dotnet-standards.md`, the rules win.
+Personal C#/.NET conventions to apply when writing, generating, reviewing, or scaffolding .NET code — distilled from [`Anras573/DnDSessionPlanner`](https://github.com/Anras573/DnDSessionPlanner) (ASP.NET Core minimal APIs, vertical-slice architecture, EF Core with the specification pattern, xunit + NSubstitute). Where it overlaps the [.NET Standards skill](#net-standards-skill), the standards win.
 
 **Trigger phrases:** "write this in C#", "write some C#", "add a minimal API endpoint", "add an entity", "add a domain model", "strongly-typed ID", "add a specification", "write xunit tests", "how do I structure a .NET feature", ".editorconfig for a C# project".
 
@@ -953,6 +953,30 @@ Personal C#/.NET conventions to apply when writing, generating, reviewing, or sc
 ### Behavior
 
 Guidance-only skill — no automated read/write operations. It loads conventions into context so generated or reviewed C# code matches the user's style; it never edits files on its own beyond what's asked. Existing repo conventions (a target project's own `.editorconfig`/`CLAUDE.md`) take precedence over this skill.
+
+---
+
+## .NET Standards Skill
+
+**Source:** [`skills/dotnet-standards/SKILL.md`](../skills/dotnet-standards/SKILL.md)
+
+Baseline C#/.NET standards: design rules, visibility, error handling, async, formatting and testing. Preloaded by the .NET agent, and loaded in the main conversation when C# code is written or reviewed. A repo's own conventions take precedence; these standards take precedence over the .NET Development skill.
+
+**Trigger phrases:** ".NET standards", "C# coding standards", "C# conventions", "does this follow our .NET rules".
+
+Guidance only, with no read or write operations.
+
+---
+
+## TypeScript Standards Skill
+
+**Source:** [`skills/typescript-standards/SKILL.md`](../skills/typescript-standards/SKILL.md)
+
+Baseline TypeScript, React, Next.js and Node.js standards: types, components, hooks, error handling, formatting and testing. Preloaded by the TypeScript/React agent, and loaded in the main conversation when TypeScript or JavaScript is written or reviewed. A repo's own conventions take precedence.
+
+**Trigger phrases:** "TypeScript standards", "TypeScript conventions", "React conventions", "does this follow our TypeScript rules".
+
+Guidance only, with no read or write operations.
 
 ---
 

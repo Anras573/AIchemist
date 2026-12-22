@@ -45,8 +45,10 @@ Receives a list of file paths to analyze (passed by the calling skill).
 
 ### Step 1 — Compute churn for all input files (single git call)
 
+File paths are relative to the repo root, but git resolves them from the current directory, so run git from the root:
+
 ```bash
-git log --since="90 days ago" --name-only --format="" -- "<file1>" "<file2>" ... \
+git -C "$(git rev-parse --show-toplevel)" log --since="90 days ago" --name-only --format="" -- "<file1>" "<file2>" ... \
   | grep -v '^$' \
   | sort | uniq -c
 ```
@@ -58,7 +60,7 @@ Filter the output to only files present in the input list. This gives `churn_cou
 Before invoking `lizard`, filter the input list to files that exist on disk — PR diffs routinely include deleted or renamed files that are no longer present. Track removed files separately and note them in the Risk Context output as "not found (deleted/renamed)".
 
 ```bash
-lizard --csv -- "<file1>" "<file2>" ...
+cd "$(git rev-parse --show-toplevel)" && lizard --csv -- "<file1>" "<file2>" ...
 ```
 
 Place `--csv` before `--` so it is parsed as an option flag, not a filename. Each path must be individually quoted to prevent shell word-splitting. Invoke `lizard` without `shell=True` (or its equivalent in any subprocess API) — never construct this command by bare string interpolation.

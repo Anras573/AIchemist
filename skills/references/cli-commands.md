@@ -1,6 +1,6 @@
 # Obsidian CLI Commands Reference
 
-This reference documents the Obsidian CLI commands relevant to this skill. The CLI is included with Obsidian v1.5.0+.
+This reference documents the Obsidian CLI commands relevant to this skill. The CLI needs the Obsidian 1.12.7+ installer and **Settings → General → Command line interface** turned on.
 
 ## Command Syntax
 
@@ -745,15 +745,15 @@ fi
 
 | Platform | CLI Location |
 |----------|-------------|
-| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian` |
-| Linux | `/usr/bin/obsidian` or `/opt/Obsidian/obsidian` |
+| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli` |
+| Linux | `~/.local/bin/obsidian` |
 | Windows | `C:\Users\<username>\AppData\Local\Obsidian\obsidian.exe` |
 
 For portable scripts:
 
 ```bash
 case "$OSTYPE" in
-  darwin*)  OBSIDIAN="/Applications/Obsidian.app/Contents/MacOS/obsidian" ;;
+  darwin*)  OBSIDIAN="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli" ;;
   linux*)   OBSIDIAN="obsidian" ;;
   msys*|cygwin*) OBSIDIAN="obsidian.exe" ;;
 esac

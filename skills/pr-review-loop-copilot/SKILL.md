@@ -20,7 +20,7 @@ Run one tick per invocation. This skill does **not** self-schedule.
 | **Write** | Edit source files to fix AUTO-FIX clusters | Automatic |
 | **Write** | Edit source files to fix SHOW-FIRST clusters | Requires approval before applying |
 | **Write** | Commit and push fixes | Requires explicit confirmation before each commit/push |
-| **Write** | Post replies and resolve threads on GitHub | Automatic after fixes are confirmed |
+| **Write** | Post replies and resolve threads on GitHub | Automatic after the confirmed push succeeds |
 | **Write** | Append lessons to `CLAUDE.md` | Automatic |
 | **Write** | Commit `CLAUDE.md` lessons to branch | Requires explicit confirmation |
 | **Write** | Append to `REVIEW_LESSONS.md` (repo root, untracked until gitignore confirmed) | Automatic after gitignore confirmation |
@@ -246,7 +246,7 @@ gh api graphql -f query='
 ### Re-request Copilot review
 
 ```bash
-if ! out=$(gh pr edit --add-reviewer copilot-pull-request-reviewer 2>&1); then
+if ! out=$(gh pr edit --add-reviewer "@copilot" 2>&1); then
   echo "Warning: failed to re-request Copilot review: $out"
 fi
 ```

@@ -22,6 +22,8 @@ If the user needs the diagram as diffable text inside Markdown, they can ask for
 
 The `excalidraw` MCP server (a Docker container declared in the plugin's `.mcp.json`) must be connected to a running canvas container. Start the canvas with `${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh start` (check with `${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh status`) — see `docs/configuration.md`.
 
+> **Tool names:** this skill writes them as `mcp__excalidraw__<tool>`. When Claude Code loads the server from this plugin, the prefix is `mcp__plugin_aichemist_excalidraw__`. Use whichever is available.
+
 Before drawing, check that the `mcp__excalidraw__*` tools are available (load them via ToolSearch if deferred). If they are not, or the canvas is unreachable, say so in one line and fall back to the **mermaid** skill, mentioning `docs/configuration.md` for setup. Do not invent `.excalidraw` JSON by hand unless the user asks for a file and accepts that it is unverified.
 
 ## Workflow

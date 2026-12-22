@@ -1,12 +1,13 @@
 ---
-paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
+name: typescript-standards
+description: |
+  Baseline TypeScript, React, Next.js and Node.js coding standards: types, components, hooks, error handling, formatting and testing. Use whenever TypeScript or JavaScript (`*.ts`, `*.tsx`, `*.js`, `*.jsx`) is written, changed or reviewed. Trigger phrases: "TypeScript standards", "TypeScript conventions", "React conventions", "does this follow our TypeScript rules".
+version: 1.0.0
 ---
 
 # TypeScript / React Coding Standards
+
+The target repo's own conventions win over these standards.
 
 ## Coding Standards
 

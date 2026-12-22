@@ -102,13 +102,12 @@ Combine all found files into unified context. These guidelines define what patte
 
 **If `--ticket` option provided:** use the specified ticket directly.
 
-**Otherwise, detect from two sources using the configured default project key `{{DEFAULT_PROJECT_KEY}}`:**
+**Otherwise, look for a ticket key in two sources:**
 
-1. **Branch name**: Match patterns like `feature/{{DEFAULT_PROJECT_KEY}}-123-description` or `{{DEFAULT_PROJECT_KEY}}-123/description`
-   - Regex: `({{DEFAULT_PROJECT_KEY}}-\d+)` to extract ticket key
+1. **Branch name**, e.g. `feature/PROJ-123-description` or `PROJ-123/description`
+2. **PR description** (if a PR exists), e.g. `PROJ-123`, `[PROJ-123]`, or a Jira URL containing the key
 
-2. **PR description** (if PR exists): Search for Jira ticket references
-   - Look for patterns like `{{DEFAULT_PROJECT_KEY}}-123`, `[{{DEFAULT_PROJECT_KEY}}-123]`, or Jira URLs containing the ticket key
+Match with `\b[A-Z][A-Z0-9_]+-\d+\b`. If the `jira` skill's `config.json` sets `defaults.project_key`, accept only keys from that project. Without it, look-alikes such as `UTF-8` or `SHA-256` also match, so treat a key as a ticket only once Jira returns it.
 
 **If both sources return different tickets:** ask the user which ticket is correct before proceeding.
 
@@ -305,4 +304,4 @@ Format links as: `https://github.com/[owner/repo]/blob/[full-sha]/path/file.ext#
 
 ## Configuration
 
-Uses `{{DEFAULT_PROJECT_KEY}}` template variable for Jira ticket detection from branch names. Configure in your environment or `CLAUDE.md`.
+Optional: set `defaults.project_key` in the plugin's `config.json` (see the `jira` skill) to limit ticket detection to one Jira project.

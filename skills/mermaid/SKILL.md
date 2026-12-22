@@ -14,7 +14,7 @@ Generate MermaidJS diagrams as fenced code blocks in Markdown. Diagrams render n
 **Default to the `excalidraw` skill** for diagram requests. Use Mermaid only when:
 
 - the user specifically asks for Mermaid (e.g. "mermaid diagram", "add a mermaid block", "as mermaid code"), or
-- Excalidraw is not available — the `mcp__excalidraw__*` tools are missing (check deferred tools too) or the canvas is unreachable.
+- Excalidraw is not available — the Excalidraw MCP tools (`mcp__excalidraw__*` or `mcp__plugin_aichemist_excalidraw__*`) are missing (check deferred tools too) or the canvas is unreachable.
 
 When falling back because Excalidraw is unavailable, say so in one line before presenting the Mermaid diagram so the user knows why.
 

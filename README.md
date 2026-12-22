@@ -51,6 +51,7 @@ See [docs/installation.md](docs/installation.md) for alternative installation me
 - **Markitdown** — Convert remote URLs and local files to clean markdown
 - **MemPalace** — Persistent local memory (vector + knowledge graph) across sessions
 - **Setup** — Diagnose and configure the plugin's tools, environment variables and MCP servers, with confirmation
+- **.NET Standards / TypeScript Standards** — Baseline coding standards, preloaded by the matching agents
 - **Tool Preferences** — Consistent tool selection patterns
 
 **Mods** — Optional Claude Code-only add-ons, installed separately; they add to the skills above and never replace them:
