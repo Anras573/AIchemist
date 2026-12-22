@@ -11,6 +11,8 @@ MemPalace is a persistent local memory system backed by ChromaDB (vector search)
 
 For the full tool reference, see `references/tools.md`.
 
+> **Tool names:** this skill writes them as `mcp__mempalace__<tool>`. When Claude Code loads the server from this plugin, the prefix is `mcp__plugin_aichemist_mempalace__`. Use whichever is available.
+
 ---
 
 ## Wing/Room Architecture

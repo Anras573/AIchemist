@@ -4,10 +4,10 @@
 
 AIchemist uses lazy configuration — settings are fetched and cached on first use:
 
-- **Jira user info**: Fetched via Atlassian MCP and stored in `config.json` within the plugin directory
+- **Jira user info**: Fetched via Atlassian MCP and stored in `config.json` in the plugin's data directory (`${CLAUDE_PLUGIN_DATA}`, or `~/.config/aichemist/` in Copilot CLI), which survives plugin updates
 - **No manual placeholders required**: Just install and use
 
-> **Note:** The config file contains personal data (email, account ID) and is excluded from version control via `.gitignore`.
+> **Note:** The config file contains personal data (email, account ID) and lives outside any repository.
 
 ## MCP Servers
 
@@ -65,6 +65,10 @@ MemPalace stores memories locally using ChromaDB and SQLite. No Docker, no cloud
    ```bash
    mempalace init ~/.mempalace
    ```
+
+### Automatic saving
+
+With the `mempalace` command on your `PATH`, the plugin's `Stop` and `PreCompact` hooks pass each event to MemPalace's own hook runner (`mempalace hook run`), which files your conversation in the local palace. It saves about every 15 messages and before each compaction. To turn it off, set `hooks.auto_save` to `false` in MemPalace's config. An older MemPalace without `mempalace hook` saves nothing: run `uv tool upgrade mempalace`.
 
 ### Verify the server is working
 
@@ -142,11 +146,11 @@ Run `tools/excalidraw/canvas.sh status`, restart Claude Code, run `/mcp` and con
 
 ### Obsidian
 
-The Obsidian skill uses the Obsidian CLI (included with Obsidian v1.5.0+) to interact with your vault. No MCP server or API key is required.
+The Obsidian skill uses the Obsidian CLI (Obsidian 1.12.7+ installer) to interact with your vault. No MCP server or API key is required.
 
 ### Requirements
 
-1. **Obsidian desktop app** installed (v1.5.0 or later)
+1. **Obsidian desktop app** installed with the 1.12.7+ installer, and **Settings → General → Command line interface** turned on
 2. **At least one vault** created in Obsidian
 3. **Obsidian running** (the CLI communicates with the running application)
 
@@ -156,8 +160,8 @@ The CLI is included with Obsidian:
 
 | Platform | CLI Path |
 | -------- | -------- |
-| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian` |
-| Linux | `/usr/bin/obsidian` or `/opt/Obsidian/obsidian` |
+| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli` |
+| Linux | `~/.local/bin/obsidian` |
 | Windows | `C:\Users\<username>\AppData\Local\Obsidian\obsidian.exe` |
 
 ### Optional Shell Alias
@@ -166,10 +170,10 @@ For convenience, add an alias to your shell profile:
 
 ```bash
 # macOS: Add to ~/.zshrc or ~/.bashrc
-alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian"
+alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"
 
 # Linux: Add to ~/.zshrc or ~/.bashrc (adjust path if needed)
-# alias obsidian="/usr/bin/obsidian"
+# alias obsidian="$HOME/.local/bin/obsidian"
 
 # Windows (Git Bash/WSL): Add to ~/.bashrc
 # alias obsidian="/c/Users/<username>/AppData/Local/Obsidian/obsidian.exe"
@@ -214,7 +218,7 @@ It is on by default. It blocks:
 
 - `Read` of an env file.
 - `Grep` whose `path` or `glob` targets one (`.env*`, `*.env`).
-- `Bash` commands where any word names one (`cat .env`, `source .env`, `grep KEY .env.local`, `cat < .env`, `cat .env*`). Writes such as `echo X >> .env` are blocked too, as are commands that only mention one, like `git check-ignore .env`. Quoted `-m` / `--message` text is ignored, so a commit message about `.env` still works.
+- `Bash` commands where any word names one (`cat .env`, `source .env`, `grep KEY .env.local`, `cat < .env`, `cat .env*`). Writes such as `echo X >> .env` are blocked too, as are commands that only mention one, like `git check-ignore .env`. Quoted `-m` / `--message` text is ignored, so a commit message about `.env` still works. Code such as `process.env` or `import.meta.env` is let through too, so you can search for it.
 
 An env file is `.env`, `.env.<anything>` or `<anything>.env`. Template names hold no secrets and stay readable: `.env.example`, `.env.sample`, `.env.template`, `.env.dist`, `.env.defaults`.
 
@@ -299,7 +303,7 @@ AIchemist ships a `PreCompact`/`SessionEnd` hook (`tools/hooks/skill-suggester.s
 
 The hook checks in order:
 
-1. `obsidian.preferredVault` in `${CLAUDE_PLUGIN_ROOT}/config.json`
+1. `obsidian.preferredVault` in `${CLAUDE_PLUGIN_DATA}/config.json`, then `~/.config/aichemist/config.json`, then `${CLAUDE_PLUGIN_ROOT}/config.json` (where older versions kept it)
 2. `$OBSIDIAN_VAULT` environment variable
 
 To enable, set your preferred vault:

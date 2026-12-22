@@ -41,7 +41,9 @@ This skill provides Jira integration for searching, viewing, creating, and manag
 
 ### First-Run Setup
 
-On first use, check for configuration at `${CLAUDE_PLUGIN_ROOT}/config.json`:
+On first use, check for configuration at `${CLAUDE_PLUGIN_DATA}/config.json`, which survives plugin updates.
+
+If `${CLAUDE_PLUGIN_DATA}` was not replaced with a real path (Copilot CLI), use `~/.config/aichemist/config.json` instead. If the file or key is missing there, check `${CLAUDE_PLUGIN_ROOT}/config.json`, where older versions kept it: use a value found there and copy it to the new location. The file is shared by several skills, so change only your own keys and create the folder if needed.
 
 **If config exists:** Load and use cached user information for JQL queries.
 

@@ -53,6 +53,22 @@ class EnvGuardTest(unittest.TestCase):
                   "cat src/env.ts", "export FOO=bar"):
             self.assertAllowed("Bash", {"command": c})
 
+    def test_code_expressions_allowed(self):
+        for c in ('grep -rn "process.env" src', "rg import.meta.env src",
+                  r"grep -rn 'process\.env' src", r"rg 'import\.meta\.env' src",
+                  "rg Deno.env src", "grep -rn '!process.env' src"):
+            self.assertAllowed("Bash", {"command": c})
+        # Real files stay blocked, also next to a code expression.
+        for c in ("cat ./process.env", "cat config/process.env", "cat my-process.env",
+                  "cat preprocess.env", "grep process.env .env"):
+            self.assertBlocked("Bash", {"command": c})
+
+    def test_catch_all_globs_allowed(self):
+        for g in ("*", "**", "**/*"):
+            self.assertAllowed("Grep", {"pattern": "KEY", "glob": g})
+        for g in (".*", "**/.env", ".env"):
+            self.assertBlocked("Grep", {"pattern": "KEY", "glob": g})
+
     def test_other_tools_ignored(self):
         self.assertAllowed("Write", {"file_path": "/app/.env"})
         self.assertAllowed("Glob", {"pattern": "**/.env"})

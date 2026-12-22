@@ -68,11 +68,18 @@ readonly SYSTEM_TMPDIR="${TMPDIR:-/tmp}"
 
 resolve_vault() {
   local vault=""
-  local config="$PLUGIN_ROOT/config.json"
+  local config
 
-  if [ -f "$config" ]; then
+  # Newest location first. The plugin root is replaced on every update, so it
+  # is only read for configs written by older versions.
+  for config in \
+    "${CLAUDE_PLUGIN_DATA:+$CLAUDE_PLUGIN_DATA/config.json}" \
+    "${HOME:-}/.config/aichemist/config.json" \
+    "$PLUGIN_ROOT/config.json"; do
+    [ -n "$config" ] && [ -f "$config" ] || continue
     vault=$(jq -r '.obsidian.preferredVault // empty' "$config" 2>/dev/null)
-  fi
+    [ -n "$vault" ] && break
+  done
 
   [ -z "$vault" ] && vault="${OBSIDIAN_VAULT:-}"
 

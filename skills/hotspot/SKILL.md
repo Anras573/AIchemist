@@ -81,11 +81,12 @@ repo_root=$(_resolve "$repo_root")
 # Symlinks are resolved above, so a symlink pointing outside the repo correctly fails.
 [[ "$target_real" != "$repo_root/"* && "$target_real" != "$repo_root" ]] && echo "Error: target must be within the repository" && exit 1
 
-# Derive a repo-relative path for git pathspecs (git resolves paths relative to
-# the repo root; absolute paths produce zero matches). Use the absolute path for
+# Derive a repo-relative path, matching the paths `git log --name-only` prints.
+# Step 3 runs git from the repo root with -C, because git resolves pathspecs
+# from the current directory. Use the absolute path for
 # lizard, which accepts and prefers absolute paths.
-# Special-case: when target is the repo root itself, use "." so git pathspecs
-# match all files (stripping "$repo_root/" would leave the absolute path intact
+# Special-case: when target is the repo root itself, use "." to match all
+# files (stripping "$repo_root/" would leave the absolute path intact
 # because there is no trailing "/" to strip).
 if [[ "$target_real" == "$repo_root" ]]; then
   target_rel="."
@@ -96,10 +97,13 @@ fi
 
 ### Step 3 — Compute churn per file
 
+`target_rel`, `target_real` and `repo_root` come from Step 2. Shell variables do not survive between separate Bash calls, so run Steps 2–4 in one call or set them again.
+
 ```bash
 # For each file in target, count commits in the last 90 days.
-# Use the repo-relative path — git pathspecs are relative to the repo root.
-git log --since="90 days ago" --name-only --format="" -- "$target_rel" \
+# target_rel is relative to the repo root, but git resolves pathspecs from the
+# current directory, so run git from the root with -C.
+git -C "$repo_root" log --since="90 days ago" --name-only --format="" -- "$target_rel" \
   | grep -v '^$' \
   | sort | uniq -c \
   | sort -rn

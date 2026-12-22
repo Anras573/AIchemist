@@ -1,12 +1,13 @@
 ---
-paths:
-  - "**/*.cs"
-  - "**/*.csproj"
-  - "**/*.fsproj"
-  - "**/*.vbproj"
+name: dotnet-standards
+description: |
+  Baseline C#/.NET coding standards: design rules, visibility, error handling, async, formatting and testing. Use whenever C#, F# or VB code or a project file (`*.cs`, `*.csproj`, `*.fsproj`, `*.vbproj`) is written, changed or reviewed. Trigger phrases: ".NET standards", "C# coding standards", "C# conventions", "does this follow our .NET rules". For new features and project structure, use dotnet-dev alongside it.
+version: 1.0.0
 ---
 
 # .NET Coding Standards
+
+The target repo's own conventions win over these standards. These standards win over the `dotnet-dev` skill.
 
 ## Coding Standards
 
