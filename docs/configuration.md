@@ -204,6 +204,16 @@ Daily notes use the "daily" template with sections for:
 
 ## Hooks
 
+### Version Check
+
+AIchemist ships a `SessionStart` hook (`tools/hooks/version-check.sh`, matcher `startup`) that compares the installed version with the one on the `main` branch of this repository. When a newer release exists, it shows a message with the update command. It never updates anything.
+
+It is on by default and makes one request to `raw.githubusercontent.com` per new session, capped at 3 seconds. It stays silent when you are up to date, offline or without `curl`.
+
+| Variable | Effect |
+|----------|--------|
+| `AICHEMIST_VERSION_CHECK_SKIP=1` | Disable the check (set under `env` in `settings.json`) |
+
 ### Env Guard
 
 AIchemist ships a `PreToolUse` hook (`tools/hooks/env-guard.sh`, matcher `Read|Grep|Bash`) that stops the agent from reading `.env` files, so secrets don't end up in the conversation. A blocked call exits 2 and tells the agent to ask you for the specific value or read `.env.example` instead.
