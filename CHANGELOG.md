@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.17.0](https://github.com/Anras573/AIchemist/compare/v3.16.3...v3.17.0) (2026-12-22)
+
+
+### Features
+
+* **hooks:** report a newer AIchemist release on session start ([#164](https://github.com/Anras573/AIchemist/issues/164)) ([5b52ed7](https://github.com/Anras573/AIchemist/commit/5b52ed7006ff6ee76440d9028275f247395a6218))
+
 ## [3.16.3](https://github.com/Anras573/AIchemist/compare/v3.16.2...v3.16.3) (2026-12-22)
 
 
