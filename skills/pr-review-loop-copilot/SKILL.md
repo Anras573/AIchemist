@@ -138,64 +138,13 @@ else:
 
 **If DONE:** go to Step 7.
 
-**If REVIEWING:** continue to Step 4.
+**If REVIEWING:** continue to Steps 4 and 5.
 
 ---
 
-## Step 4 — Cluster and Classify Comments
+## Steps 4 and 5 — Classify Comments and Apply Fixes
 
-### Cluster by root cause
-
-Group threads sharing the same root issue (similar text, same concept, or same file pattern).
-
-### Classify each cluster
-
-**AUTO-FIX** (apply directly):
-- Mechanical and unambiguous fixes (typos, indentation, missing imports)
-- Narrow changes (for example, <= 3 lines in one function)
-
-**SHOW-FIRST** (require approval):
-- Security, input validation, encoding, or pagination risks
-- Architecture/refactor choices
-- Larger or multi-file changes
-
----
-
-## Step 5 — Apply Fixes
-
-### Auto-fix clusters
-Apply directly.
-
-### Show-first clusters
-Before editing, present:
-
-```text
-The following comments need your review before I fix them:
-
-1. [Cluster] — [1-line fix]
-   Files: [list]
-   Approach: [1-2 sentences]
-
-Proceed with all? (yes / skip N / cancel)
-```
-
-Wait for user decision.
-
----
-### Prove each fix against a failing check (scratch break)
-
-A fix is only "verified" if the check that vouches for it can fail. A check that passes both with and without the fix proves nothing, so confirm it can fail before trusting it.
-
-For each cluster, pick the cheapest runnable check that exercises the flagged behavior: an existing test, the tool itself run on a minimal input, or a one-line reproduction of the comment's claim. Then:
-
-1. **Fail first.** Run the check with the fix absent (before applying the fix, or with it reverted in a scratch copy such as `git stash` or `git worktree add`). It must fail or reproduce the problem the comment describes.
-2. **Pass after.** Run it again with the fix applied. It must pass.
-3. **Vacuous check.** If the check passes in step 1 too, it cannot see this bug. Strengthen it or find another; do not count it as verification.
-4. **No runnable check** (doc wording, naming, style): that is fine, but do not call the fix verified.
-
-Never leave a scratch break in the working tree, and never stage or commit one: `git add` only the files you changed for the fix, then confirm `git status` shows nothing else.
-
-Record the outcome per cluster as `verified: <check>` or `not verified: <reason>`, and use it in the thread reply and commit message below. Do not claim more than was run.
+Read [pr-review-fixing.md](../references/pr-review-fixing.md) now and follow it. It covers clustering, which clusters may be fixed directly (**AUTO-FIX**) and which need approval first (**SHOW-FIRST**), and how to prove each fix. Don't edit any file before reading it.
 
 ---
 
@@ -258,87 +207,10 @@ Then print:
 
 ## Step 7 — Learning (DONE state only)
 
-Fetch all Copilot-originated thread starters (resolved + unresolved) and extract lesson bodies:
+Read [pr-review-learning.md](../references/pr-review-learning.md) now and follow it, with these settings:
 
-```bash
-gh api graphql -f query='
-  query($owner: String!, $repo: String!, $pr: Int!) {
-    repository(owner: $owner, name: $repo) {
-      pullRequest(number: $pr) {
-        reviewThreads(first: 100) {
-          nodes {
-            comments(first: 1) {
-              nodes { author { login } body path line }
-            }
-          }
-        }
-      }
-    }
-  }
-' -F owner="$OWNER" -F repo="$REPO" -F pr="$PR_NUMBER" \
-  --jq '.data.repository.pullRequest.reviewThreads.nodes
-        | map(select(.comments.nodes[0]? != null and .comments.nodes[0].author.login == "copilot-pull-request-reviewer"))
-        | map(.comments.nodes[0].body)'
-```
-
-### Classify lessons
-
-- **Repo-specific** → append to `CLAUDE.md` under `## Code Review Lessons`
-- **Universal** → append to `REVIEW_LESSONS.md` under a "Universal Lessons" subsection for this PR
-
-### Confirm global gitignore before writing audit trail
-
-```bash
-GLOBAL_IGNORE=$(git config --global core.excludesfile)
-GLOBAL_IGNORE=${GLOBAL_IGNORE:-${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore}
-GLOBAL_IGNORE="${GLOBAL_IGNORE/#\~/$HOME}"
-grep -qxF 'REVIEW_LESSONS.md' "$GLOBAL_IGNORE" 2>/dev/null
-```
-
-If missing, ask:
-`REVIEW_LESSONS.md is not in your global gitignore ([path]). Add it? (yes / skip)`
-
-If confirmed, append:
-
-```bash
-mkdir -p "$(dirname "$GLOBAL_IGNORE")"
-echo 'REVIEW_LESSONS.md' >> "$GLOBAL_IGNORE"
-```
-
-If skipped, do not write `REVIEW_LESSONS.md` this tick.
-
-### Audit trail
-
-Once gitignore is confirmed, append to `REVIEW_LESSONS.md` in the repo root (create if absent):
-
-```markdown
-## [DATE] — PR #NUMBER
-
-**PR:** [PR URL]
-
-### Lessons extracted
-
-**→ CLAUDE.md**
-- [lesson 1]
-
-**→ REVIEW_LESSONS.md (Universal)**
-- [lesson 1]
-```
-
-### Confirm before committing CLAUDE.md
-
-If `CLAUDE.md` changed, show diff and ask:
-`Ready to commit CLAUDE.md lessons to the branch. Proceed? (yes / skip)`
-
-If confirmed:
-
-```bash
-git add CLAUDE.md
-git commit -m "docs(repo): add code review lessons from PR #[NUMBER]
-
-Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
-git push
-```
+- **Universal lessons** go to `REVIEW_LESSONS.md`, under a "Universal Lessons" subsection for this PR
+- **Commit trailer:** `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`
 
 ---
 

@@ -21,33 +21,12 @@ Search your Obsidian vault for relevant context during coding sessions. Quickly 
 
 Search operations are **read-only** — no confirmation needed. The one exception is first-use configuration: if no preferred vault is set, the skill will prompt you to select one and ask for explicit confirmation before saving to `${CLAUDE_PLUGIN_DATA}/config.json`.
 
-## Prerequisites
+## Setup
 
-### Obsidian Application
-
-The Obsidian desktop application must be installed and running. The CLI needs the Obsidian 1.12.7+ installer: turn on **Settings → General → Command line interface** and follow the prompt, which puts `obsidian` on your `PATH`.
-
-**CLI Location by Platform:**
-
-| Platform | CLI Path |
-|----------|----------|
-| macOS | `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli` |
-| Linux | `~/.local/bin/obsidian` |
-| Windows | `C:\Users\<username>\AppData\Local\Obsidian\obsidian.exe` |
-
-For convenience, add an alias to your shell profile:
-
-```bash
-alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"
-```
-
-### Vault Setup
-
-You need an active Obsidian vault. Use `obsidian vaults` to list available vaults.
-
-## AGENT.md Support
-
-On first vault interaction, check for an `AGENT.md` file at the vault root and read it if present. This file describes the user's vault conventions (folder structure, tagging taxonomy, note types, etc.) — similar to how `CLAUDE.md` works for codebases. Don't prompt users to create one; just use it if present.
+- **Vault:** read `obsidian.preferredVault` from the config file, `${CLAUDE_PLUGIN_DATA}/config.json`. The old config file is `${CLAUDE_PLUGIN_ROOT}/config.json`.
+  **If the path is not filled in, or the file or key is missing, stop and read [obsidian-setup.md](../references/obsidian-setup.md) first.** It says where else to look and how to ask the user. Don't run any other vault command until a vault is known, and don't pick one yourself or use them all.
+- **CLI:** Obsidian must be running, with `obsidian` on the `PATH`. If the command is not found, see [obsidian-setup.md](../references/obsidian-setup.md) for the path per platform and the message to show.
+- **Vault conventions:** on first vault interaction, check for an `AGENT.md` file at the vault root and read it if present. It describes folder structure, tagging taxonomy, note types, etc., similar to how `CLAUDE.md` works for codebases. Don't prompt users to create one.
 
 ## CLI Command Reference
 
@@ -68,27 +47,6 @@ obsidian vault=<vault-name> <command> [options]
 - Use `format=json` for programmatic parsing of search results
 - Use `path=<folder>` to restrict search scope to a folder
 
-## Configuration
-
-Store the user's preferred vault in `${CLAUDE_PLUGIN_DATA}/config.json`, which survives plugin updates:
-
-```json
-{
-  "obsidian": {
-    "preferredVault": "My Vault"
-  }
-}
-```
-
-If `${CLAUDE_PLUGIN_DATA}` was not replaced with a real path (Copilot CLI), use `~/.config/aichemist/config.json` instead. If the file or key is missing there, check `${CLAUDE_PLUGIN_ROOT}/config.json`, where older versions kept it: use a value found there and copy it to the new location. The file is shared by several skills, so change only your own keys and create the folder if needed.
-
-**On first use**, if `obsidian.preferredVault` is not set:
-1. Run `obsidian vaults verbose` to list available vaults
-2. Prompt user to select one
-3. Before writing, ask for explicit confirmation:
-   > `I can remember your preferred Obsidian vault ("<vault-name>") for next time by saving it to config.json. Do you want me to save this preference? (yes/no)`
-4. If confirmed, save selection to config.json; otherwise use the selected vault for this request only
-
 ## Execution Steps
 
 ### 1. Parse the Request
@@ -100,7 +58,7 @@ Extract from user input:
 
 ### 2. Load Configuration
 
-Read the preferred vault from `config.json` (see **Configuration** above). If missing, follow the first-use flow above.
+Read the preferred vault as described under **Setup**.
 
 ### 3. Execute Search
 
@@ -177,31 +135,6 @@ Suggestions:
 - Try broader terms: "encryption" instead of "quantum encryption"
 - Check spelling
 - If you filtered by folder, verify the folder name is correct
-```
-
-### CLI Not Found
-
-```markdown
-**Obsidian CLI not found**
-
-Please verify:
-1. Obsidian is installed (1.12.7+ installer) and Settings → General → Command line interface is on
-2. On macOS, CLI is at: `/Applications/Obsidian.app/Contents/MacOS/obsidian-cli`
-3. Consider adding an alias: `alias obsidian="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"`
-```
-
-## Platform Compatibility
-
-Detect platform and use the appropriate CLI path:
-
-```bash
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  OBSIDIAN_CLI="/Applications/Obsidian.app/Contents/MacOS/obsidian-cli"
-elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-  OBSIDIAN_CLI="obsidian"
-elif [[ "$OSTYPE" == "msys"* || "$OSTYPE" == "cygwin"* ]]; then
-  OBSIDIAN_CLI="obsidian.exe"
-fi
 ```
 
 ## Tips

@@ -1,21 +1,50 @@
 #!/usr/bin/env bash
-# Convert a local file to markdown using the markitdown Docker image.
-# Mounts the file's parent directory into the container so markitdown
-# can access it via a file:// URI.
+# Convert a URL, data URI or local file to markdown using the markitdown
+# Docker image. A local file's parent directory is mounted into the container
+# so markitdown can access it via a file:// URI.
 #
-# Usage: markitdown.sh <absolute-or-relative-file-path>
+# Usage: markitdown.sh <file-path | http(s)://url | data:uri>
 # Output: markdown printed to stdout
 #
-# Note: the entire parent directory of the file is mounted into the container
-# as /data (read-only). Avoid pointing this script at files in sensitive
-# directories (e.g. ~, ~/.ssh).
+# Note: for a local file, the entire parent directory is mounted into the
+# container as /data (read-only). Avoid pointing this script at files in
+# sensitive directories (e.g. ~, ~/.ssh). Only URLs get network access.
 
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: $(basename "$0") <file-path>" >&2
+  echo "Usage: $(basename "$0") <file-path | http(s)://url | data:uri>" >&2
   exit 1
 fi
+
+IMAGE="mcp/markitdown@sha256:9cb5f26d30b609a1d5560a090371cb9dba84fc32e7df10e5496aa22aa7b52658"
+
+require_docker() {
+  if ! command -v docker &>/dev/null; then
+    echo "Error: docker is not installed or not in PATH" >&2
+    exit 1
+  fi
+}
+
+# URLs and data URIs need no file access, so nothing is mounted.
+case "$1" in
+  [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*)
+    require_docker
+    exec docker run --rm -i --entrypoint markitdown "$IMAGE" "$1"
+    ;;
+  [Dd][Aa][Tt][Aa]:*)
+    require_docker
+    exec docker run --rm -i --network none --entrypoint markitdown "$IMAGE" "$1"
+    ;;
+  [Ff][Ii][Ll][Ee]:*)
+    echo "Error: pass a plain file path instead of a file: URI" >&2
+    exit 1
+    ;;
+  *://*)
+    echo "Error: unsupported URI scheme (use http, https, data or a file path): $1" >&2
+    exit 1
+    ;;
+esac
 
 # Check existence before resolving to avoid set -e killing the process before
 # our own error message runs.
@@ -37,10 +66,7 @@ if [[ ! -f "$FILE_PATH" ]]; then
   exit 1
 fi
 
-if ! command -v docker &>/dev/null; then
-  echo "Error: docker is not installed or not in PATH" >&2
-  exit 1
-fi
+require_docker
 
 if ! command -v python3 &>/dev/null; then
   echo "Error: python3 is not installed or not in PATH (required for percent-encoding filenames)" >&2
@@ -60,5 +86,5 @@ docker run --rm -i \
   --network none \
   --entrypoint markitdown \
   -v "${FILE_DIR}:/data:ro" \
-  mcp/markitdown@sha256:9cb5f26d30b609a1d5560a090371cb9dba84fc32e7df10e5496aa22aa7b52658 \
+  "$IMAGE" \
   "file:///data/${FILE_NAME_ENCODED}"

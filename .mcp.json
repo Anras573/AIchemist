@@ -4,15 +4,6 @@
       "command": "uvx",
       "args": ["--from", "mempalace", "python", "-m", "mempalace.mcp_server"]
     },
-    "markitdown": {
-      "command": "docker",
-      "args": [
-        "run",
-        "--rm",
-        "-i",
-        "mcp/markitdown@sha256:9cb5f26d30b609a1d5560a090371cb9dba84fc32e7df10e5496aa22aa7b52658"
-      ]
-    },
     "excalidraw": {
       "command": "docker",
       "args": [

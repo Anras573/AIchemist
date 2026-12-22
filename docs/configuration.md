@@ -32,7 +32,7 @@ The `.mcp.json` file configures additional MCP servers not available as official
 | Server | Description | Auth Required |
 | ------ | ----------- | ------------- |
 | `mempalace` | Local vector + knowledge graph memory | None |
-| `markitdown` | Local document-to-Markdown conversion server | None |
+| `excalidraw` | Draws on a live Excalidraw canvas (Docker) | None |
 
 ## Skill-Specific Setup
 
@@ -81,7 +81,7 @@ mempalace status
 
 ### Markitdown
 
-The Markitdown skill converts remote URLs and local files to clean markdown using a Docker-based MCP server. No cloud account or API key is required.
+The Markitdown skill converts remote URLs and local files to clean markdown using a bundled script that runs markitdown in Docker. It is not an MCP server, so nothing starts until you convert something. No cloud account or API key is required.
 
 ### Requirements
 
@@ -91,15 +91,15 @@ The Markitdown skill converts remote URLs and local files to clean markdown usin
    docker pull mcp/markitdown@sha256:9cb5f26d30b609a1d5560a090371cb9dba84fc32e7df10e5496aa22aa7b52658
    ```
 
-### Verify the server is working
+### Verify it works
 
-Test a remote URL conversion directly:
+Test a remote URL conversion:
 
 ```bash
-docker run --rm -i --entrypoint markitdown mcp/markitdown@sha256:9cb5f26d30b609a1d5560a090371cb9dba84fc32e7df10e5496aa22aa7b52658 "https://example.com"
+tools/markitdown/markitdown.sh 'https://example.com'
 ```
 
-Test local file conversion via the bundled helper script:
+Test local file conversion:
 
 ```bash
 tools/markitdown/markitdown.sh /path/to/file.pdf
@@ -107,13 +107,7 @@ tools/markitdown/markitdown.sh /path/to/file.pdf
 
 ### Local File Conversion
 
-The MCP server runs in a sandboxed Docker container with no volume mounts, so `file://` URIs cannot be passed directly to `mcp__markitdown__convert_to_markdown`. For local files, use the bundled script instead:
-
-```bash
-tools/markitdown/markitdown.sh <path-to-file>
-```
-
-The script mounts the file's **parent directory** (read-only) into the container. Avoid running it against files in sensitive directories such as `~` or `~/.ssh`.
+The script mounts the file's **parent directory** (read-only) into the container, which has no network access. Avoid running it against files in sensitive directories such as `~` or `~/.ssh`.
 
 ### Supported File Types
 

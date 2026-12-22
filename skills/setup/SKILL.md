@@ -68,7 +68,7 @@ for v in POSTGRES_URL MSGRAPH_APP_ID MSGRAPH_TENANT_ID CALDAV_USERNAME OBSIDIAN_
 done
 ```
 
-Also check whether the `.mcp.json` servers connected (`/mcp`). `markitdown` needs a running Docker daemon; `mempalace` needs `uv`.
+Also check whether the `.mcp.json` servers connected (`/mcp`). `excalidraw` needs a running Docker daemon and its canvas; `mempalace` needs `uv`. The `markitdown` script is not an MCP server, but it needs Docker too.
 
 Report a single summary table (integration · status · what is missing) before changing anything.
 
@@ -120,7 +120,7 @@ To edit `settings.json`, defer to the `update-config` skill when available: it m
 - **Never ask the user to paste a secret into the chat.** Give the command for them to run themselves (for example `security add-generic-password …`), or have them export it in their own shell.
 - **Never print a variable's value** when checking. Report `set` / `unset` only.
 - **The commit gate runs repository-controlled commands.** Recommend `git config aichemist.gate true` per trusted repo over enabling it globally, and say so.
-- **Pin what is pinned.** The markitdown image is pinned by digest in `.mcp.json`; use that digest rather than `latest`.
+- **Pin what is pinned.** The markitdown image is pinned by digest in `tools/markitdown/markitdown.sh`; use that digest rather than `latest`.
 
 ## Error Handling
 
