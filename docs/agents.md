@@ -22,12 +22,12 @@ Read-only codebase exploration specialist for mapping patterns and architecture 
 
 **Source:** [`agents/hotspot.agent.md`](../agents/hotspot.agent.md)
 
-Complexity risk assessor that identifies high-risk files by combining cyclomatic complexity with git churn. Scores files as `avg_CCN × churn_count` and flags those in the top 20% of the scanned set.
+Complexity risk assessor that identifies high-risk files by combining cyclomatic complexity with git churn. Orders files by `avg_CCN × churn_count` and flags only those with a function above CCN 15 and at least 5 commits in 90 days.
 
 **Capabilities:**
 - Batch churn computation (single `git log` call across all input files)
 - Cyclomatic complexity via `lizard --csv`
-- Dynamic confidence scoring: top 10% → 90 (Blocker), top 10–20% → 85 (Warning)
+- Fixed confidence of 85: hotspots are warnings, never blockers, with at most 3 findings per review
 - Returns structured `HOTSPOT_FINDING` blocks and a Risk Context table
 - Graceful degradation: returns `HOTSPOT_SKIPPED` token if `lizard` is unavailable
 
@@ -43,7 +43,7 @@ Expert code reviewer with parallel agent support, Jira integration, and confiden
 
 **Capabilities:**
 - Launches parallel review agents (guidelines, bugs, security)
-- Triggers file-specific agents (e.g., DDD for domain models, .NET for C# files)
+- Triggers file-specific agents (.NET for C# files, TypeScript/React for TS/JS files, DDD for domain models)
 - Confidence scoring (0-100) with threshold filtering to reduce false positives
 - Auto-detects Jira tickets from branch name or PR description
 - Inline PR comments with committable suggestions
@@ -63,7 +63,7 @@ Full-stack TypeScript developer specializing in modern frontend and backend patt
 - State management patterns
 - TypeScript type design and narrowing
 
-**Invoked by:** Task tool when working with TypeScript/React code
+**Invoked by:** Task tool when working with TypeScript/React code, or by the Code Review skill for TypeScript/JavaScript files
 
 ## .NET Agent
 
@@ -94,7 +94,7 @@ Domain-Driven Design expert for strategic modeling and tactical pattern review.
 - Bounded context identification
 - Domain event patterns
 
-**Language-agnostic:** Provides guidance applicable to any programming language.
+**Language-agnostic:** Provides guidance applicable to any programming language. The repo's conventions and the `dotnet-standards` / `typescript-standards` skills decide how patterns are implemented, e.g. no repository wrapper around `DbContext` and no MediatR.
 
 **Invoked by:** Task tool for domain modeling questions, or consulted by Code Review agent
 

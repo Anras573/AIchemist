@@ -64,8 +64,10 @@ The target repo's own conventions win over these standards.
 ### Hooks Best Practices
 
 - Follow the Rules of Hooks (top-level only, React functions only).
-- Use `useMemo` and `useCallback` sparingly; measure before optimizing.
-- Always include all dependencies in dependency arrays.
+- With React Compiler enabled, let it memoize new code; use `useMemo`/`useCallback` only for precise control, such as a stable effect dependency. Leave existing memoization in place unless you test its removal.
+- Without the compiler, use `useMemo` and `useCallback` sparingly; measure before optimizing.
+- Always include all dependencies in dependency arrays. The exception is a `useEffectEvent` function (React 19.2+), which must be left out.
+- Use `useEffectEvent` for logic that is an event fired from an effect, not to silence the dependency lint rule.
 - Use `useReducer` for complex state logic.
 - Prefer `useId` for accessible form controls.
 - Clean up effects properly (return cleanup function).
@@ -81,11 +83,12 @@ The target repo's own conventions win over these standards.
 ### Performance Optimization
 
 - Use React DevTools Profiler to identify bottlenecks.
-- Memoize expensive computations with `useMemo`.
-- Prevent unnecessary re-renders with `React.memo`.
+- Check whether React Compiler is enabled before memoizing by hand (`reactCompiler` in the Next.js config, or `babel-plugin-react-compiler`).
+- Without it, memoize measured hot spots with `useMemo` and `React.memo`.
 - Use virtualization (react-virtual, react-window) for long lists.
 - Lazy load components with `React.lazy` and Suspense.
 - Use `startTransition` for non-urgent state updates.
+- Use `<Activity>` (React 19.2+) to hide UI while keeping its state.
 
 ### Accessibility
 
@@ -104,12 +107,21 @@ The target repo's own conventions win over these standards.
 - Use Route Groups `(folder)` for organization without affecting URLs.
 - Implement proper loading and error boundaries.
 - Use `generateMetadata` for SEO.
+- Await `params`, `searchParams`, `cookies()`, `headers()` and `draftMode()`; Next.js 16 removed synchronous access.
+- Next.js 16+: put request interception in `proxy.ts` with a `proxy` export. `middleware.ts` is deprecated; keep it only when you need the Edge runtime, which `proxy` doesn't support.
+- Next.js 16+: give every parallel route slot a `default.tsx`; the build fails without it.
 
 ### Data Fetching
 
 - Fetch data in Server Components when possible.
-- Use `fetch` with appropriate caching strategies.
-- Implement `revalidatePath` or `revalidateTag` for on-demand revalidation.
+- `fetch` is not cached by default since Next.js 15; opt in deliberately.
+- With `cacheComponents` enabled (Next.js 16+), cache with `'use cache'` plus `cacheLife` and `cacheTag`.
+- Refresh data after a change (Next.js 16+):
+  - `updateTag(tag)`: the user must see their own change at once; Server Actions only.
+  - `revalidateTag(tag, 'max')`: slightly stale data is fine; also works in Route Handlers. The one-argument form is deprecated.
+  - `revalidatePath(path)`: one route is affected and tags would be overkill.
+  - `refresh()`: the view depends on uncached data; Server Actions only.
+- Next.js 15 and earlier have no `updateTag` or `refresh`, and `revalidateTag` takes one argument.
 - Handle loading states with `loading.tsx`.
 - Handle errors with `error.tsx` and `not-found.tsx`.
 
@@ -118,7 +130,7 @@ The target repo's own conventions win over these standards.
 - Use Server Actions for form submissions and mutations.
 - Validate inputs with Zod or similar.
 - Return structured responses for client-side handling.
-- Use `useFormStatus` for pending states.
+- Use `useActionState` for the returned state, and `useFormStatus` for pending state in nested components.
 - Implement optimistic updates with `useOptimistic`.
 
 ## Node.js Backend
@@ -155,6 +167,8 @@ Check if a formatter runs in pre-commit hooks (`.git/hooks/pre-commit`, `.husky/
 2. **Prettier** — if `.prettierrc*` or `"prettier"` in devDependencies: `npx prettier --write .`
 3. **ESLint** — for linting and autofix: `npx eslint . --fix`
 
+Next.js 16 removed `next lint`, and `next build` no longer lints, so run ESLint or Biome directly.
+
 CI check-only: `npx biome ci .` / `npx prettier --check .` / `npx eslint . --max-warnings 0`
 
 ## Testing
@@ -180,7 +194,7 @@ CI check-only: `npx biome ci .` / `npx prettier --check .` / `npx eslint . --max
 - Test behavior, not implementation details.
 - Don't test internal state; test what users see.
 - Use `userEvent` over `fireEvent` for realistic interactions.
-- Test accessibility with `jest-axe`.
+- Test accessibility with axe, using the matcher that fits the test runner (e.g. `jest-axe` for Jest).
 
 ### Integration Tests
 
@@ -216,18 +230,23 @@ CI check-only: `npx biome ci .` / `npx prettier --check .` / `npx eslint . --max
 |-------|-----------------|
 | 18 | Concurrent rendering; `useId`; `useTransition`; `useDeferredValue`; Suspense SSR streaming |
 | 19 | Actions (`useActionState`, `useFormStatus`); `use()` hook; `useOptimistic`; Server Components stable; ref as prop (no `forwardRef`) |
+| 19.2 | `<Activity>`; `useEffectEvent`; `cacheSignal` (Server Components) |
+| 19.3 | `<ViewTransition>`; Fragment refs; `<Context>` rendered directly in Server Components |
+
+React Compiler 1.0 is a separate, opt-in build step.
 
 | Next.js | Notable features |
 |---------|-----------------|
 | 13 | `app/` directory (beta); Server Components; layouts; `loading.tsx` / `error.tsx` |
 | 14 | App Router stable; Server Actions stable; Partial Prerendering (experimental) |
-| 15 | React 19 support; `next/after`; `instrumentation.ts` stable; `fetch` no longer cached by default |
+| 15 | React 19 support; `next/after`; `instrumentation.ts` stable; `fetch` no longer cached by default; async request APIs |
+| 16 | Turbopack by default; `middleware` → `proxy`; `cacheComponents` (replaces the PPR flag); `updateTag`, `refresh`, two-argument `revalidateTag`; synchronous request APIs and `next lint` removed; `reactCompiler` option stable (off by default); Node.js 20.9+ |
 
 ## Quick Checklist
 
 ### Initial Check
 
-- Review `tsconfig.json` and `package.json` (compiler settings, deps, scripts).
+- Review `tsconfig.json` and `package.json` (compiler settings, React/Next.js versions, deps, scripts).
 - Identify framework (React, Next.js, Node.js).
 - Check for existing linting/formatting config.
 

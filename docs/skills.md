@@ -24,7 +24,7 @@ Identifies high-risk code by combining cyclomatic complexity (via `lizard`) with
 
 `score = avg_cyclomatic_complexity × git_churn_count (90 days)`
 
-Files scoring in the top 20% of the scanned set are flagged as hotspots.
+Files scoring in the top 20% of the scanned set are flagged as hotspots. In a code review, the [Hotspot Agent](agents.md#hotspot-agent) uses fixed limits instead, so a review of simple files flags nothing.
 
 ### Operations
 
@@ -480,6 +480,7 @@ Comprehensive code review using parallel specialized agents, confidence-based fi
 
 **File-Triggered Agents:**
 - .NET agent — invoked for C#/F# files
+- TypeScript/React agent — invoked for TypeScript/JavaScript files
 - DDD agent — invoked when domain model files are detected
 
 **Confidence Scoring:**
