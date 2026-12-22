@@ -33,7 +33,7 @@ used-by: ['skills/code-review']
 
 # Hotspot Agent
 
-Assesses complexity risk for a given set of files by scoring them with `avg_cyclomatic_complexity × git_churn_count`. Returns a Risk Context block for the review output and hotspot findings for any file that exceeds the threshold.
+Assesses complexity risk for a given set of files by scoring them with `avg_cyclomatic_complexity × git_churn_count`. Returns a Risk Context block for the review output, and hotspot findings only for files that pass fixed complexity and churn limits. Most reviews should produce none.
 
 If `lizard` is not installed the agent degrades gracefully by returning a bare `HOTSPOT_SKIPPED` token — the calling skill owns the user-facing install message.
 
@@ -65,9 +65,13 @@ cd "$(git rev-parse --show-toplevel)" && lizard --csv -- "<file1>" "<file2>" ...
 
 Place `--csv` before `--` so it is parsed as an option flag, not a filename. Each path must be individually quoted to prevent shell word-splitting. Invoke `lizard` without `shell=True` (or its equivalent in any subprocess API) — never construct this command by bare string interpolation.
 
-Parse CSV. Compute `avg_CCN` per file (average CCN across all functions in that file).
+The CSV has no header row and one line per function. The columns are:
 
-Files with no lizard output (unsupported language): set avg_CCN = null, exclude from threshold calculation but still show churn.
+`NLOC, CCN, tokens, parameters, length, location, file, function, long name, start line, end line`
+
+CCN is the **second** column. Compute per file: `avg_CCN` (average CCN across all its functions) and `max_CCN` (its highest single-function CCN).
+
+Files with no lizard output (unsupported language): set both to null and never flag them, but still show churn.
 
 ### Step 3 — Score and threshold
 
@@ -75,13 +79,12 @@ Files with no lizard output (unsupported language): set avg_CCN = null, exclude 
 score = avg_CCN × churn_count
 ```
 
-Threshold = top 20% of scores among the input files.
+Flag a file as a hotspot only if **both** limits are passed, however many files were given:
 
-If fewer than 5 files have scores, the percentile calculation is unreliable. Use this fallback instead:
-- 1 file: flag if `avg_CCN ≥ 10` (high standalone complexity regardless of churn)
-- 2–4 files: flag the highest-scoring file if **both** conditions hold:
-  1. The lowest score in the set is > 0 (ratio is undefined when the baseline is zero)
-  2. The highest score is ≥ 3× the lowest score (i.e., it is meaningfully worse than the others)
+- `max_CCN > 15` (lizard's own default warning limit)
+- `churn_count ≥ 5` commits in the 90-day window
+
+Don't rank files against each other to decide this: a "top 20%" rule always flags something, even when every file is simple. Use `score` only to order the results.
 
 ### Step 4 — Return output
 
@@ -92,30 +95,30 @@ Return two blocks:
 ```markdown
 ## Risk Context
 
-| File | Avg CCN | Churn (90d) | Score | Risk |
-|------|---------|-------------|-------|------|
-| src/services/OrderService.ts | 12.4 | 34 | 421 | 🔥 High |
-| src/utils/validation.ts      |  4.1 |  8 |  33 | ✅ Low  |
+| File | Avg CCN | Max CCN | Churn (90d) | Score | Risk |
+|------|---------|---------|-------------|-------|------|
+| src/services/OrderService.ts | 12.4 | 18 | 34 | 421.6 | 🔥 High |
+| src/utils/validation.ts      |  4.1 |  7 |  8 |  32.8 | ✅ Low  |
 ```
 
 Risk label:
-- `🔥 High` — score in top 20% of input files
-- `✅ Low` — below threshold
+- `🔥 High` — passes both limits in Step 3
+- `✅ Low` — everything else
 
-#### Block 2: Hotspot findings (one per file exceeding threshold)
+#### Block 2: Hotspot findings (one per flagged file, at most 3)
 
-Confidence is assigned based on percentile rank within the input files:
-- Score in top 10% of input files → confidence 90 (Blocker)
-- Score in top 10–20% → confidence 85 (Warning)
+If more than 3 files are flagged, return findings for the 3 highest scores; the table still marks the rest.
+
+Confidence is always 85 (Warning). A hotspot is a risk to know about, not a defect that must be fixed before merging.
 
 ```
 HOTSPOT_FINDING:
 file: src/services/OrderService.ts
 location: src/services/OrderService.ts:42
-score: 421
+score: 421.6
 top_functions: processOrder (CCN 18, line 42), validateCart (CCN 14, line 98)
-issue: This file is a confirmed hotspot (score 421, top 20% of changed files). Changes here carry elevated defect risk — consider breaking up processOrder (CCN 18) before extending it further.
-confidence: 90
+issue: This file is a hotspot: processOrder has CCN 18 and the file was changed in 34 commits in the last 90 days. Changes here carry elevated defect risk — consider breaking up processOrder (CCN 18) before extending it further.
+confidence: 85
 ```
 
 The `location:` field is `<file>:<line>` where `<line>` is the start line of the highest-CCN function. This allows the code-review skill to anchor inline PR comments to a specific line.
@@ -136,4 +139,4 @@ Return only this token — no install instructions. The calling skill owns the u
 | File not found | Skip that file, note it in Risk Context as "not found" |
 | 0 commits in 90-day window | churn = 0, include in table, no hotspot flag |
 | Unsupported file types | Omit from CCN column, still show churn; note count of skipped files |
-| Fewer than 5 scoreable files | Use fallback threshold (see Step 3) — percentile is unreliable at small N |
+| No file passes both limits | Return the Risk Context table only, with no findings |
