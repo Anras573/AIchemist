@@ -95,7 +95,7 @@ List what was changed (files edited, variables set, tools installed), what still
 | **MemPalace** | `mempalace` | `uv`, `mempalace` (`uv tool install mempalace`) | optional `MEMPALACE_HOME` (default `~/.mempalace`); `mempalace init` once | `mempalace status` (as in `docs/configuration.md`), or the `mempalace_status` MCP tool |
 | **Markitdown** | `markitdown` | Docker (daemon running), pinned `mcp/markitdown` image | – | `tools/markitdown/markitdown.sh <file>` |
 | **Jira** | `jira`, `ticket-flow`, `code-review` | Atlassian MCP server (official integration, via `/mcp`) | – (user info is auto-fetched into `config.json`) | ask Claude to run `atlassian/atlassianUserInfo` |
-| **Hotspot** | `hotspot`, `code-review` | `lizard` | – | `lizard --version` |
+| **Hotspot** | `hotspot`, `code-review`, `onboarding` (optional) | `lizard` | – | `lizard --version` |
 | **Playwright** | `playwright` | `playwright-cli` (`npm i -g @playwright/cli`) | – | `playwright-cli --version` |
 | **Excalidraw** | `excalidraw` | `docker`; canvas container started with `${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh start` | optional `EXCALIDRAW_PORT` (default 3000) | `${CLAUDE_PLUGIN_ROOT}/tools/excalidraw/canvas.sh status`; `/mcp` shows `excalidraw` connected |
 | **Commit gate** | hook | `python3` | `AICHEMIST_GATE=1` (or `git config aichemist.gate true`); optional `AICHEMIST_GATE_BUILD/_TEST/_FORMAT`, `AICHEMIST_GATE_SKIP` | `git config --get aichemist.gate` |

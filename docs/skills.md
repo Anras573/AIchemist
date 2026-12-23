@@ -177,6 +177,43 @@ Ticket Flow orchestrates existing skills rather than replacing them — it calls
 
 ---
 
+## Onboarding Skill
+
+**Source:** [`skills/onboarding/SKILL.md`](../skills/onboarding/SKILL.md)
+
+Helps you get up to speed in a new job, team or codebase. Keeps a hub of notes (plan, people, glossary, questions, first impressions) in a place you choose, and gives guided tours of repositories.
+
+**Trigger phrases:** "/onboarding", "I'm starting a new job", "help me onboard", "onboarding plan", "30/60/90 plan", "give me a tour of this repo", "repo tour", "I'm new to this codebase", "log this for onboarding", "add to my glossary", "add this to my open questions", "log a first impression", "onboarding review", "what have I learned this week".
+
+### Usage
+
+| Command | Action |
+|---------|--------|
+| `/onboarding start` | Creates the hub with a 30/60/90-day plan, and reports what the plugin's own hooks save |
+| `/onboarding repo [path]` | Tours a repo: how to run it, main parts, one request end to end, hotspots, who to ask, gaps in the docs. Works without a hub |
+| `/onboarding log <text>` | Files a term, person, question, answer or first impression |
+| `/onboarding review` | Weekly check-in: learned, still open, plan status, next focus |
+
+### Operations
+
+| Type | Operations | Behavior |
+|------|------------|----------|
+| **Read** | Explore the repo, git history, hotspot analysis, read the hub | Automatic — no confirmation needed |
+| **Write** | Append an entry with `log` | Automatic — reports what was filed where |
+| **Write** | Create the hub, save its location, save a tour or review, tick off a question, run the repo's own commands | Requires explicit user confirmation |
+| **Destructive** | Overwrite an existing hub note or repo tour | Requires explicit user confirmation |
+
+### Work data
+
+The hub location is stored as `onboarding` in `config.json` and is never taken from `obsidian.preferredVault`. People notes hold only name, role, area and what to ask about. The skill does not store its findings in MemPalace, but [MemPalace's hooks](configuration.md#mempalace) and the [Skill Suggester](configuration.md#skill-suggester) work on whole sessions: check whether you want them on at work.
+
+### Requirements
+
+- `git`
+- Optional: `lizard` for the hotspot section, and the Obsidian CLI if the hub is in a vault (a plain folder works too)
+
+---
+
 ## Brainstorming Skill
 
 **Source:** [`skills/brainstorming/SKILL.md`](../skills/brainstorming/SKILL.md)
