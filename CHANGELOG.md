@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.18.0](https://github.com/Anras573/AIchemist/compare/v3.17.0...v3.18.0) (2026-12-23)
+
+
+### Features
+
+* **skills:** add onboarding skill for a new job or codebase ([#167](https://github.com/Anras573/AIchemist/issues/167)) ([62407f7](https://github.com/Anras573/AIchemist/commit/62407f71e928bf8da460da3282702f573245dc2a))
+
+
+### Bug Fixes
+
+* **mods:** point the calendar and beads mods at their scripts again ([#166](https://github.com/Anras573/AIchemist/issues/166)) ([ac3d9a4](https://github.com/Anras573/AIchemist/commit/ac3d9a417b154ec8267ff874b13e3e0c9d9f8346))
+
 ## [3.17.0](https://github.com/Anras573/AIchemist/compare/v3.16.3...v3.17.0) (2026-12-22)
 
 
