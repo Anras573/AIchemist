@@ -35,6 +35,7 @@ See [docs/installation.md](docs/installation.md) for alternative installation me
 **Skills** — Context-aware capabilities:
 
 - **Ticket Flow** — End-to-end workflow for taking a Jira ticket from definition to reviewed implementation
+- **Onboarding** — Get up to speed in a new job or codebase: repo tours, a 30/60/90-day plan, glossary, questions and weekly reviews
 - **Brainstorming** — Structured design dialogue with a hard gate before any implementation
 - **Beads** — AI-native task tracking with automatic sidecar storage outside your repo
 - **Kanban** — Create, implement, review and close tickets on a shared Vikunja board, labelled per repo
