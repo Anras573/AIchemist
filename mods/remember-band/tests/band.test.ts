@@ -187,9 +187,10 @@ function mockHost(on: On, opts: Options = {}) {
 
   const env = opts.env ?? { HOME }
   // The kit hands fs paths over resolved for the OS it runs on: on Windows,
-  // `/home/me/x` arrives as `E:\home\me\x`. Match on a drive- and
+  // `/home/me/x` arrives as `E:\home\me\x`; elsewhere, `C:\x` counts as
+  // relative and arrives as `<cwd>/C:\x`. Match on a drive- and
   // separator-free spelling so the same fixtures work everywhere.
-  const canon = (path: string) => path.replace(/^[A-Za-z]:/, '').replace(/\\/g, '/')
+  const canon = (path: string) => path.replace(/^.*[A-Za-z]:(?=[\\/])/, '').replace(/\\/g, '/')
   const lookup = (path: string) => Object.keys(files).find(key => canon(key) === canon(path))
   const isLink = (path: string) => (opts.links ?? []).some(link => canon(link) === canon(path))
 

@@ -20,7 +20,8 @@ async function refresh($: EngineInterface): Promise<void> {
 
 async function fetchSnapshot($: EngineInterface): Promise<BeadsSnapshot | null> {
   try {
-    const resolved = await $.process.run(['bash', `${$.plugin.root}/tools/beads/beads-db.sh`])
+    // The mod's own symlink to that script: a mod can't reach ../../tools.
+    const resolved = await $.process.run(['bash', `${$.plugin.root}/tools/beads-db.sh`])
     // Exit 3: no database for this repo yet. Anything else non-zero: the
     // script failed. Either way there is nothing to show.
     const db = resolved.stdout.trim()
