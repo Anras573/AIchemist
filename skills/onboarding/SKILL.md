@@ -132,15 +132,19 @@ fi
 echo "commit: $(git -C "$repo_root" rev-parse --short HEAD)"
 echo "shallow: $(git -C "$repo_root" rev-parse --is-shallow-repository)"
 echo "--- tracked files per top-level folder"
-git -C "$repo_root" ls-files | awk -F/ '{ print (NF > 1 ? $1 "/" : "(root)") }' | sort | uniq -c | sort -rn | head -20
+git -C "$repo_root" -c core.quotePath=false ls-files | awk -F/ '{ print (NF > 1 ? $1 "/" : "(root)") }' | sort | uniq -c | sort -rn | head -20
 echo "--- most changed folders, 12 months"
-git -C "$repo_root" log --since="12 months ago" --name-only --format="" \
-  | awk -F/ 'NF { print (NF > 2 ? $1 "/" $2 : (NF > 1 ? $1 : "(root)")) }' | sort | uniq -c | sort -rn | head -10
+git -C "$repo_root" -c core.quotePath=false log --since="12 months ago" --name-only --format="" \
+  | awk -F/ 'NF { print (NF > 2 ? $1 "/" $2 : (NF > 1 ? $1 : ".")) }' \
+  | while IFS= read -r folder; do if [ -d "$repo_root/$folder" ]; then echo "$folder"; fi; done \
+  | sort | uniq -c | sort -rn | head -10
 echo "--- recent authors, 12 months"
 git -C "$repo_root" shortlog -sn --no-merges --since="12 months ago" HEAD | head -10
 ```
 
 A shallow clone has cut-off history. Say so in the tour, and leave out authors, churn and hotspots rather than show wrong ones. Suggest `git fetch --unshallow`; do not run it.
+
+Change counts include version bumps and changelogs from release bots. Do not present a folder as active when that is all its changes are.
 
 Then read what the repo says about itself: README, contributing guide, policy files, architecture decisions, build files, CI workflows, container files, and `CODEOWNERS`. CI shows how the project is really built, so prefer it where it disagrees with the README, and note the disagreement.
 
