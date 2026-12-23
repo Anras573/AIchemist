@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'tools/**'
+      - 'mods/**'
       - '.github/workflows/tests.yml'
   push:
     branches: [main]
     paths:
       - 'tools/**'
+      - 'mods/**'
       - '.github/workflows/tests.yml'
 
 # Least-privilege: this workflow only reads the repo to run local tests.
@@ -29,3 +31,31 @@ jobs:
         run: python -m pip install pytest==9.1.1
       - name: Run tests
         run: python -m pytest -q tools
+
+  mod-tests:
+    name: Mod tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.357
+      # Mods reach the shared scripts in tools/ through symlinks, and the tests
+      # mock the processes they start, so a dangling link would go unnoticed.
+      - name: Check symlinks
+        run: |
+          broken=$(find mods -xtype l)
+          if [ -n "$broken" ]; then
+            echo "::error::Broken symlinks in mods/: $broken"
+            exit 1
+          fi
+      - name: Run tests
+        run: |
+          failed=0
+          for mod in mods/*/; do
+            claude plugin test "$mod" || failed=1
+          done
+          exit "$failed"
