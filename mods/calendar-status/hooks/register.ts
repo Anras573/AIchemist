@@ -34,7 +34,8 @@ export const register: Register = (on, options) => {
       return next(e)
     }
 
-    const script = `${$.plugin.root}/tools/calendar/calendar.sh`
+    // The mod's own symlink to that script: a mod can't reach ../../tools.
+    const script = `${$.plugin.root}/tools/calendar.sh`
 
     const render = async () => {
       const now = await $.clock.now()
