@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.19.0](https://github.com/Anras573/AIchemist/compare/v3.18.0...v3.19.0) (2026-12-27)
+
+
+### Features
+
+* **hooks:** remove the skill-suggester hook ([#169](https://github.com/Anras573/AIchemist/issues/169)) ([01c746f](https://github.com/Anras573/AIchemist/commit/01c746f7bdfcd67342969f2a5e1479e7be287134))
+
 ## [3.18.0](https://github.com/Anras573/AIchemist/compare/v3.17.0...v3.18.0) (2026-12-23)
 
 
