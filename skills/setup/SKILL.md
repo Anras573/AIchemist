@@ -87,7 +87,7 @@ List what was changed (files edited, variables set, tools installed), what still
 | Integration | Skills | Tools needed | Variables / config | Verify |
 |-------------|--------|--------------|--------------------|--------|
 | **Core** | all | `jq`, `python3` (3.7+), `node`, `uv` | – | `command -v jq python3 node uv` |
-| **Obsidian** | `obsidian`, `daily-note`, `capture`, `research` | Obsidian desktop app, 1.12.7+ installer (running), with Settings → General → Command line interface on | Vault saved as `obsidian.preferredVault` in `config.json`; `OBSIDIAN_VAULT` is read only by the skill-suggester hook — exporting it alone does **not** configure the Obsidian skills, so always save the vault to `config.json` | `obsidian vaults` |
+| **Obsidian** | `obsidian`, `daily-note`, `capture`, `research` | Obsidian desktop app, 1.12.7+ installer (running), with Settings → General → Command line interface on | Vault saved as `obsidian.preferredVault` in `config.json`; exporting `OBSIDIAN_VAULT` does **not** configure the Obsidian skills, so always save the vault to `config.json` | `obsidian vaults` |
 | **Calendar — Microsoft 365** | `calendar` | `python3`, `m365` (`npm i -g @pnp/cli-microsoft365`) | `MSGRAPH_APP_ID`, `MSGRAPH_TENANT_ID`; one-time `calendar.sh login` | `tools/calendar/calendar.sh provider` |
 | **Calendar — iCloud/CalDAV** | `calendar` | `python3` | `CALDAV_USERNAME`; `CALDAV_PASSWORD_CMD` (preferred) or `CALDAV_PASSWORD`; `CALDAV_URL` for non-iCloud servers | `tools/calendar/calendar.sh check` |
 | **PostgreSQL** | `postgresql` | `psql` | `POSTGRES_URL` | `psql "$POSTGRES_URL" --no-password -c 'SELECT 1'` |
