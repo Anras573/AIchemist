@@ -55,21 +55,6 @@
           {
             "type": "command",
             "command": "command -v mempalace >/dev/null 2>&1 || exit 0; mempalace hook run --hook precompact --harness claude-code 2>/dev/null; exit 0"
-          },
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/hooks/skill-suggester.sh\" 2>/dev/null; exit 0"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/tools/hooks/skill-suggester.sh\" 2>/dev/null; exit 0"
           }
         ]
       }

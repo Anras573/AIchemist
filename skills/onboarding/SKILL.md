@@ -89,21 +89,13 @@ Ask one question at a time, and skip what the user already said:
 
 Then:
 
-1. **Check what the plugin saves on its own.** Run the check below and report the results in plain words, before any work is done in the employer's code. Change nothing here; point to the Skill Suggester and MemPalace sections of [configuration.md](../../docs/configuration.md) for how to turn each one off.
+1. **Check what the plugin saves on its own.** Run the check below and report the results in plain words, before any work is done in the employer's code. Change nothing here; point to the MemPalace section of [configuration.md](../../docs/configuration.md) for how to turn it off.
 
    ```bash
    if command -v mempalace >/dev/null 2>&1; then
      echo "mempalace: installed - its hooks file conversations in the local palace unless hooks.auto_save is false"
    else
      echo "mempalace: not on PATH - its hooks save nothing"
-   fi
-   for config in "${CLAUDE_PLUGIN_DATA}/config.json" "$HOME/.config/aichemist/config.json" "${CLAUDE_PLUGIN_ROOT}/config.json"; do
-     if [ -f "$config" ] && grep -q '"preferredVault"' "$config"; then
-       echo "skill suggester: on - writes transcript excerpts to the vault set in $config"
-     fi
-   done
-   if [ -n "${OBSIDIAN_VAULT:-}" ]; then
-     echo "skill suggester: OBSIDIAN_VAULT is set, and is used when no config names a vault"
    fi
    ```
 

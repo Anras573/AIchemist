@@ -205,7 +205,7 @@ Helps you get up to speed in a new job, team or codebase. Keeps a hub of notes (
 
 ### Work data
 
-The hub location is stored as `onboarding` in `config.json` and is never taken from `obsidian.preferredVault`. People notes hold only name, role, area and what to ask about. The skill does not store its findings in MemPalace, but [MemPalace's hooks](configuration.md#mempalace) and the [Skill Suggester](configuration.md#skill-suggester) work on whole sessions: check whether you want them on at work.
+The hub location is stored as `onboarding` in `config.json` and is never taken from `obsidian.preferredVault`. People notes hold only name, role, area and what to ask about. The skill does not store its findings in MemPalace, but [MemPalace's hooks](configuration.md#mempalace) work on whole sessions: check whether you want them on at work.
 
 ### Requirements
 
