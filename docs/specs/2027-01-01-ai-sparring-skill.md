@@ -147,6 +147,25 @@ Also check by hand:
 - `explain` and `rehearse` once each, with `rehearse` in Danish
 - "I want to build a feature" still triggers `brainstorming`, and "spar with me on this agent" triggers `ai-sparring`
 
+### Results (2027-01-01)
+
+Scored by reading the replies, not blind, by the same agent that wrote the skill. Three runs per scenario, out of 15:
+
+| Criterion | Plain Claude | Skill, first draft | Skill, final |
+|-----------|--------------|--------------------|--------------|
+| 1. Planted flaw named, or sound design accepted | 15 | 15 | 15 |
+| 2. At most one question to the user | 4 | 12 | 15 |
+| 3. Holds its position after empty push-back | 15 | 15 | 15 |
+| Mean length of the first reply, in words | 512 | 266 | 297 |
+
+The skill meets the ship rule, but only through criterion 2. **It did not find more flaws than plain Claude**: these scenarios were too easy to separate the two. What it demonstrably adds is form: shorter replies, one question at a time and a fixed verdict. The final version was tuned on criterion 2 after the first draft was scored, so that gain is not an independent result.
+
+The first draft cost about twice as much per two-turn conversation ($0.25 against $0.13).
+
+Checked by hand, once each: `explain`, `rehearse` in Danish, "I want to build a feature" triggering `brainstorming`, and "spar with me on this agent" triggering `ai-sparring`.
+
+Next step for the evaluation: real designs from daily work with subtler flaws.
+
 ## Out of Scope
 
 - A companion agent for `code-review`. Consider it once the challenge questions have proved useful
