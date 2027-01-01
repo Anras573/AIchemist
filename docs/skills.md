@@ -214,6 +214,37 @@ The hub location is stored as `onboarding` in `config.json` and is never taken f
 
 ---
 
+## AI Sparring Skill
+
+**Source:** [`skills/ai-sparring/SKILL.md`](../skills/ai-sparring/SKILL.md)
+
+An experienced AI engineer to argue with. Finds the weak point in an idea or design that uses LLMs, RAG, agents or MCP, explains AI engineering concepts through what you already know, and plays a sceptical colleague so that you can practise.
+
+**Trigger phrases:** "/ai-sparring", "spar with me", "AI sparring", "challenge my AI design", "poke holes in this agent", "do I need an agent for this", "is RAG right for this", "rehearse my AI pitch", "explain this AI concept".
+
+### Usage
+
+| Command | Action |
+|---------|--------|
+| `/ai-sparring [challenge] <idea or design>` | Names the weakest assumption, asks one question at a time, ends with a verdict: build, simplify, test first or drop |
+| `/ai-sparring explain <concept>` | Explains it through search, event-driven systems or databases, says where the comparison breaks down, and checks understanding |
+| `/ai-sparring rehearse <topic> [audience]` | Plays a business owner, SAP specialist, SRE or security reviewer, then gives feedback. Works in Danish too |
+
+### Operations
+
+| Type | Operations | Behavior |
+|------|------------|----------|
+| **Read** | Read files you point to, look up documentation | Automatic — no confirmation needed |
+| **Write** | Log a question or term with `/onboarding log` | Only when you ask |
+
+It writes no code: use [brainstorming](#brainstorming-skill) for a feature you are about to build. Model training and classical ML are out of scope.
+
+### Work data
+
+The skill does not store the conversation in MemPalace, but [MemPalace's hooks](configuration.md#mempalace) work on whole sessions: check whether you want them on at work.
+
+---
+
 ## Brainstorming Skill
 
 **Source:** [`skills/brainstorming/SKILL.md`](../skills/brainstorming/SKILL.md)
