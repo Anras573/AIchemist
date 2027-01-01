@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.20.0](https://github.com/Anras573/AIchemist/compare/v3.19.0...v3.20.0) (2027-01-01)
+
+
+### Features
+
+* **skills:** add ai-sparring skill for stress-testing AI designs ([#171](https://github.com/Anras573/AIchemist/issues/171)) ([0e0ae0b](https://github.com/Anras573/AIchemist/commit/0e0ae0b482d8ba5f36ac55b6428fc1c01e884e16))
+
 ## [3.19.0](https://github.com/Anras573/AIchemist/compare/v3.18.0...v3.19.0) (2026-12-27)
 
 
